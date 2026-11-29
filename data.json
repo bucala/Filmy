@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-29T20:28:43.614Z",
+  "updated": "2026-11-29T20:31:19.976Z",
   "movies": [
     {
       "id": 1,
@@ -48215,7 +48215,9 @@
       "_yt": "2ZfuX4IBTXM",
       "_tmdbUrl": "https://www.themoviedb.org/movie/1377237",
       "_imdbUrl": null,
-      "_localPath": "W:\\Movies\\2026 - Zavod o zivot.mkv"
+      "_localPath": "W:\\Movies\\2026 - Zavod o zivot.mkv",
+      "_csfdUrl": "https://www.csfd.cz/film/1823503-zavod-o-zivot/prehled/",
+      "_pctCsfd": 61
     },
     {
       "title": "Street Fighter",
