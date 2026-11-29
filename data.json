@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-29T20:21:08.808Z",
+  "updated": "2026-11-29T20:26:17.609Z",
   "movies": [
     {
       "id": 1,
@@ -48143,6 +48143,30 @@
       "_pctCsfd": 71
     },
     {
+      "id": 1773,
+      "num": 1773,
+      "title": "Resident Evil",
+      "year": 2026,
+      "director": "Zach Cregger",
+      "genres": [
+        "Horor",
+        "Scifi",
+        "Dobrodružný"
+      ],
+      "country": "United States",
+      "duration": "93 min",
+      "cast": "Austin Abrams, Paul Walter Hauser, Kali Reis, Zach Cherry, Johnno Wilson",
+      "description": "Kurýr Bryan se vydává doručit zásilku do Raccoon City – města, které se mezitím propadá do naprostého chaosu po úniku smrtícího viru. Jak se ulice zaplňují nakaženými a realita se mění v noční můru, Bryan je nucen bojovat o přežití, improvizovat s omezenými prostředky a čelit nejen hordám nemrtvých, ale i rozpadu společnosti kolem sebe. Izolovaný, bez pomoci a bez jasného vysvětlení toho, co se vlastně stalo, se postupně dostává hlouběji do centra katastrofy – a zjišťuje, že za nákazou stojí něc",
+      "poster_thumb": "",
+      "rating": 0,
+      "tmdbId": 1423191,
+      "moods": [],
+      "_yt": "SJPu1spHqfk",
+      "_tmdbUrl": "https://www.themoviedb.org/movie/1423191",
+      "_imdbUrl": null,
+      "_localPath": "W:\\Movies\\2026 - Resident Evil.mkv"
+    },
+    {
       "id": 1774,
       "num": 1774,
       "title": "Odyssea",
@@ -48151,23 +48175,66 @@
       "genres": [
         "Dobrodružný",
         "Akčný",
-        "Fantasy"
+        "Rozprávka"
       ],
-      "country": "GB, US",
-      "duration": "172 min",
-      "cast": "Matt Damon, Tom Holland, Anne Hathawayová, Robert Pattinson, Himesh Patel, Charlize Theron, John Leguizamo, Travis Scott, Corey Hawkins, Jarreth J. Merz",
-      "description": "Filmové spracovanie starogréckej epickej básne „Odysea“, ktorú napísal Homér a ktorá rozpráva príbeh ithackého kráľa Odysea (Matt Damon), vracajúceho sa domov po trójskej vojne. Počas svojej desaťročnej púte sa stretáva s množstvom mýtických bytostí a nebezpečných prekážok, aby sa mohol znovu stretnúť so svojou manželkou Penelopé.",
+      "country": "United Kingdom",
+      "duration": "176 min",
+      "cast": "Matt Damon, Tom Holland, Anne Hathaway, Robert Pattinson, Himesh Patel",
+      "description": "Odysseus  byl král řeckého ostrova Ithaka, který dle legend a básníka Homéra vymyslel slavného Trójského koně, jenž výraznou měrou pomohl obelstít obránce Tróji a ukončit tak vyčerpávající dobývání tohoto města. Po skončení bojů netouží Odysseus po ničem jiném než vrátit se domů, za manželkou Pénelopé a synem Télemachem. Svými odvážnými činy však dle pověstí rozhněval bohy a ti se mu rozhodli návrat co nejvíc zkomplikovat. I proto se slovo „odysea“ stalo synonymem pro cestu plnou překážek, které",
       "poster_thumb": "https://image.tmdb.org/t/p/w185/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg",
       "rating": 0,
       "tmdbId": 1368337,
       "moods": [],
-      "_yt": "AyIZ9tiiN8I",
+      "_yt": "Mzw2ttJD2qQ",
       "_tmdbUrl": "https://www.themoviedb.org/movie/1368337",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2026 - Odysea.mkv",
       "_rtScore": 94,
       "_csfdUrl": "https://www.csfd.cz/film/1580037-odyssea/prehled/",
       "_pctCsfd": 85
+    },
+    {
+      "id": 1775,
+      "num": 1775,
+      "title": "Závod o život",
+      "year": 2026,
+      "director": "Scott Waugh",
+      "genres": [
+        "Akčný",
+        "Komédia",
+        "Thriller"
+      ],
+      "country": "United States",
+      "duration": "98 min",
+      "cast": "Alan Ritchson, Owen Wilson, Rodrigo Santoro, Leila George, Kate Box",
+      "description": "Bývalý voják Hank Malone se ocitá v nelítostném závodě s časem, když se kvůli přepravě životně důležité zdravotnické zásilky stane spolu se svým nečekaným parťákem terčem bezohledného kartelu. Zatímco se mise mění v krvavý hon na člověka, každá zajížďka, zdržení či výstřel je přibližují k nezdaru. Obklíčeni zradou ze všech stran musí přežít pronásledování a doručit náklad, aby zachránili život malé dívky.",
+      "poster_thumb": "",
+      "rating": 0,
+      "tmdbId": 1377237,
+      "moods": [],
+      "_yt": "2ZfuX4IBTXM",
+      "_tmdbUrl": "https://www.themoviedb.org/movie/1377237",
+      "_imdbUrl": null,
+      "_localPath": "W:\\Movies\\2026 - Zavod o zivot.mkv"
+    },
+    {
+      "title": "Street Fighter",
+      "year": 2026,
+      "director": "Kitao Sakurai",
+      "cast": "Andrew Koji, Noah Centineo, Callina Liang, David Dastmalchian, Andrew Schulz, Cody Rhodes, Mel Jarnson, Roman Reigns, Jason Momoa, Eric André",
+      "genres": [
+        "Akčný",
+        "Fantasy"
+      ],
+      "country": "JP, US",
+      "duration": "120 min",
+      "description": "Rok 1993. Bývalá legenda bojových umení Ken Masters práve na vlastnej koži spoznáva, že svetská sláva je len poľná tráva Po rokoch víťazstiev, obdivu, bohatstva, alkoholu a žien mu ostal práve len alkohol. Keď mu preto záhadná Chun-Li ponúkne účasť na chystanom celosvetovom turnaji tých najväčších silákov, zatiahne rastúce brucho a bez ohľadu na možné následky (že dostane poriadnu nakladačku) s ponukou súhlasí. Zlá forma však nebude jediný problém, s ktorým sa bude musieť Ken popasovať. Turnaja ",
+      "poster_thumb": "https://image.tmdb.org/t/p/w185/dJPT2Uf12X6aFg8i5N67NTpIZ9t.jpg",
+      "rating": 0,
+      "tmdbId": 1153576,
+      "_tags": [],
+      "id": 1776,
+      "num": 1776
     }
   ],
   "favourites": [],
