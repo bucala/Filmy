@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-29T20:26:17.609Z",
+  "updated": "2026-11-29T20:28:25.237Z",
   "movies": [
     {
       "id": 1,
@@ -48234,7 +48234,10 @@
       "tmdbId": 1153576,
       "_tags": [],
       "id": 1776,
-      "num": 1776
+      "num": 1776,
+      "_localPath": "W:\\Movies\\2026 - Street Fighter.mkv",
+      "_csfdUrl": "https://www.csfd.sk/film/1721046-street-fighter/prehlad/",
+      "_pctCsfd": 62
     }
   ],
   "favourites": [],
