@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-29T20:31:19.976Z",
+  "updated": "2026-11-29T20:32:22.273Z",
   "movies": [
     {
       "id": 1,
@@ -48157,14 +48157,16 @@
       "duration": "93 min",
       "cast": "Austin Abrams, Paul Walter Hauser, Kali Reis, Zach Cherry, Johnno Wilson",
       "description": "Kurýr Bryan se vydává doručit zásilku do Raccoon City – města, které se mezitím propadá do naprostého chaosu po úniku smrtícího viru. Jak se ulice zaplňují nakaženými a realita se mění v noční můru, Bryan je nucen bojovat o přežití, improvizovat s omezenými prostředky a čelit nejen hordám nemrtvých, ale i rozpadu společnosti kolem sebe. Izolovaný, bez pomoci a bez jasného vysvětlení toho, co se vlastně stalo, se postupně dostává hlouběji do centra katastrofy – a zjišťuje, že za nákazou stojí něc",
-      "poster_thumb": "",
+      "poster_thumb": "https://image.tmdb.org/t/p/w300/gAgWJhUSQWCgtKR8170nMkYlBda.jpg",
       "rating": 0,
       "tmdbId": 1423191,
       "moods": [],
-      "_yt": "SJPu1spHqfk",
+      "_yt": "mNd1gb19A-c",
       "_tmdbUrl": "https://www.themoviedb.org/movie/1423191",
       "_imdbUrl": null,
-      "_localPath": "W:\\Movies\\2026 - Resident Evil.mkv"
+      "_localPath": "W:\\Movies\\2026 - Resident Evil.mkv",
+      "_csfdUrl": "https://www.csfd.cz/film/1661633-resident-evil/prehled/",
+      "_pctCsfd": 76
     },
     {
       "id": 1774,
