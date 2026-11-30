@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-30T22:44:08.097Z",
+  "updated": "2026-11-30T23:07:02.278Z",
   "movies": [
     {
       "id": 1,
@@ -48206,15 +48206,15 @@
         "Komédia",
         "Thriller"
       ],
-      "country": "United States",
+      "country": "US, AU, GB",
       "duration": "98 min",
-      "cast": "Alan Ritchson, Owen Wilson, Rodrigo Santoro, Leila George, Kate Box",
-      "description": "Bývalý voják Hank Malone se ocitá v nelítostném závodě s časem, když se kvůli přepravě životně důležité zdravotnické zásilky stane spolu se svým nečekaným parťákem terčem bezohledného kartelu. Zatímco se mise mění v krvavý hon na člověka, každá zajížďka, zdržení či výstřel je přibližují k nezdaru. Obklíčeni zradou ze všech stran musí přežít pronásledování a doručit náklad, aby zachránili život malé dívky.",
-      "poster_thumb": "",
+      "cast": "Alan Ritchson, Owen Wilson, Rodrigo Santoro, Leila George, Kate Box, Peta Sergeant, Cecilia Toussaint, Geraldine Hakewill, Goran D. Kleut, Scarlett Crabtree",
+      "description": "Bývalý vojak je vrhnutý do brutálnych pretekov s časom, keď sa z neho a jeho nepravdepodobného partnera stane cieľ bezohľadného kartelu kvôli kritickej dodávke lekárskej zásielky. Misia sa stáva smrteľným honbou a každá odbočka, zdržanie a guľka ich posúva bližšie k neúspechu. Zrada sa blíži zo všetkých strán a musia prežiť naháňačku a doručiť svoj náklad.",
+      "poster_thumb": "https://image.tmdb.org/t/p/w185/vJk2TW1QZAmBiD7oj9ZF9EPTYY1.jpg",
       "rating": 0,
       "tmdbId": 1377237,
       "moods": [],
-      "_yt": "2ZfuX4IBTXM",
+      "_yt": "B6Z9MM1LhEA",
       "_tmdbUrl": "https://www.themoviedb.org/movie/1377237",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2026 - Zavod o zivot.mkv",
