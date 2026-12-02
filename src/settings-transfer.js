@@ -53,8 +53,8 @@ S.collectSettings = function collectSettings() {
     preferences, theme: localStorage.getItem(S.THEME_KEY) || 'dark',
     accent: storedJson(S.ACCENT_KEY, null), ratingSource: S.ratingSource,
     tmdbKey: field('tmdbKeyInp', S.tmdbKey), omdbKey: field('omdbKeyInp', S.omdbKey),
-    // The GitHub field intentionally stays blank when a token is already saved.
-    githubToken: field('ghTokenInp', S.ghToken, false),
+    // Write credentials belong only to the current tab, never to a backup.
+    githubToken: '',
     autoPull: checked('autoPullTog', S.autoPull),
     playerProto: S.playerProto, androidPlayer: S.androidPlayer,
     pathMode: S.pathMode, smbUrlMode: S.smbUrlMode, smbBase, smbMap,
@@ -105,12 +105,13 @@ function refreshControls(settings) {
     const el = document.getElementById(id); if (el) el.style.display = settings.pathMode === 'smb' ? '' : 'none';
   });
   const token = document.getElementById('ghTokenInp');
-  if (token) { token.value = ''; token.placeholder = settings.githubToken ? 'Token je uložený' : 'Personal Access Token'; }
-  ['ghTokenSt', 'tmdbKeySt', 'omdbKeySt'].forEach((id, index) => {
+  if (token) { token.value = ''; token.placeholder = S.ghToken ? 'Token aktívny do zatvorenia karty' : 'Token iba na zápis'; }
+  ['tmdbKeySt', 'omdbKeySt'].forEach((id, index) => {
     const el = document.getElementById(id);
-    const set = !![settings.githubToken, settings.tmdbKey, settings.omdbKey][index];
+    const set = !![settings.tmdbKey, settings.omdbKey][index];
     if (el) { el.textContent = set ? 'Kľúč je uložený' : 'Kľúč nie je nastavený'; el.className = 'sett-key-st' + (set ? ' ok' : ''); }
   });
+  if (S.ghRefreshTokenControls) S.ghRefreshTokenControls();
   const label = document.getElementById('sortPctOpt');
   if (label) label.textContent = 'Podľa % ' + S.RATING_LABELS[settings.ratingSource];
   const color = document.getElementById('colorCustom');
@@ -133,7 +134,7 @@ S.applySettingsFromFile = function applySettingsFromFile(settings) {
   S.prefs = clean.preferences;
   Object.assign(S, {
     ratingSource: clean.ratingSource, tmdbKey: clean.tmdbKey, omdbKey: clean.omdbKey,
-    ghToken: clean.githubToken, autoPull: clean.autoPull,
+    autoPull: clean.autoPull,
     playerProto: clean.playerProto, androidPlayer: clean.androidPlayer,
     pathMode: clean.pathMode, smbUrlMode: clean.smbUrlMode,
     smbBase: clean.smbBase, smbMap: clean.smbMap, smbSources: clean.smbSources,
@@ -181,7 +182,7 @@ S.exportSettingsFile = async function exportSettingsFile() {
   if (busy) return false;
   try {
     const content = serializeSettingsFile(S.collectSettings(), S.APP_VERSION);
-    if (!confirm('Uložiť všetky nastavenia do súboru? Súbor môže obsahovať API kľúče, GitHub token a prístupové údaje SMB bez šifrovania. Chráň ho a nezdieľaj verejne. Filmové dáta sa neexportujú.')) return false;
+    if (!confirm('Uložiť všetky nastavenia do súboru? Súbor môže obsahovať API kľúče a prístupové údaje SMB bez šifrovania. Chráň ho a nezdieľaj verejne. Filmové dáta sa neexportujú.')) return false;
     setBusy(true); status('Vyber súbor pre nastavenia…');
     const result = await saveFile(content, 'filmy-nastavenia-' + new Date().toISOString().slice(0, 10) + '.json');
     if (result.cancelled) { status('Uloženie nastavení zrušené.'); return false; }

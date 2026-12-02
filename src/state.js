@@ -83,7 +83,8 @@ S.GH_ETAG_KEY = 'mdb_gh_etags';
 S.GH_BRANCH = 'main';
 S.AUTO_PULL_KEY = 'mdb_auto_pull';
 S.autoPull = localStorage.getItem(S.AUTO_PULL_KEY) !== '0';
-S.ghToken = localStorage.getItem('mdb_gh_token') || '';
+S.ghToken = ''; // Activated from this tab's session only by initGhSync().
+S._ghWriteBlocked = false;
 S._ghPullRunning = false;
 S.THEME_KEY = 'mdb_theme1';
 S.THEME_ACCENTS = {

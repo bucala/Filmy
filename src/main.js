@@ -58,7 +58,7 @@ S.init = function init(){
   document.getElementById("loadSt").style.display="none";
   S.buildFuse();
   S.renderAll();
-  // Auto-pull from GitHub on startup if enabled and token is set
+  // Public auto-pull on startup does not need a write token.
   if (S.autoPull && typeof S.ghPull === "function") {
     S._autoPullTimer = setTimeout(function() {
       S._autoPullTimer = null;
@@ -787,35 +787,7 @@ S.toast(_modeLabel);
   window.addEventListener('offline',function(){S.toast('Offline — dáta sú z cache');});
   window.addEventListener('online',function(){S.toast('Online');});
 
-  document.getElementById('ghTokenSave').addEventListener('click', function() {
-    var t = document.getElementById('ghTokenInp').value.trim();
-    S.ghToken = t;
-      // Validate token against GitHub API
-      var stEl = document.getElementById('ghTokenSt');
-      if (stEl) { stEl.textContent = 'Overujem token...'; stEl.className = 'sett-key-st info'; }
-      S.validateGhToken(t, function(ok, info) {
-        if (ok) {
-          if (stEl) { stEl.textContent = '✓ Token OK — ' + info; stEl.className = 'sett-key-st ok'; }
-        } else {
-          if (stEl) { stEl.textContent = '❌ ' + info + ' — Skontroluj scope repo, expiráciu, SSO.'; stEl.className = 'sett-key-st err'; }
-        }
-      });
-    if (t) {
-      localStorage.setItem('mdb_gh_token', t);
-      // Clear input immediately — never show token in plain text
-      document.getElementById('ghTokenInp').value = '';
-      document.getElementById('ghTokenInp').placeholder = '••••••••••••••••••••••••••••••••••••••••';
-      var st = document.getElementById('ghTokenSt');
-      if (st) { st.textContent = '✓ Token uložený'; st.className = 'sett-key-st ok'; }
-      S.toast('GitHub token uložený');
-    } else {
-      localStorage.removeItem('mdb_gh_token');
-      S.ghToken = '';
-      document.getElementById('ghTokenInp').placeholder = 'ghp_... Personal Access Token';
-      var st = document.getElementById('ghTokenSt');
-      if (st) { st.textContent = 'Token vymazaný'; st.className = 'sett-key-st err'; }
-    }
-  });
+  document.getElementById('ghTokenSave').addEventListener('click', S.saveGhToken);
   document.getElementById('ghPushBtn').addEventListener('click', S.ghPush);
   document.getElementById('ghPullBtn').addEventListener('click', function(){ S.ghPull({ manual: true }); });
   var _apt = document.getElementById('autoPullTog');

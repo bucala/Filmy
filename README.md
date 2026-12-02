@@ -130,13 +130,29 @@ Pre **Portable** režim: stiahni `.reg` a `.bat` z nastavení → ulož do `W:\P
 
 | Funkcia | Popis |
 |---------|-------|
-| **GitHub Sync** | Push / pull `data.json` (filmy a kolekcie) a `data-live.json` (metadáta) cez GitHub API; podmienený pull s ETag |
+| **GitHub Sync** | Čítanie verejných `data.json` a `data-live.json` bez tokenu cez raw GitHub; zápis cez GitHub API s overeným tokenom |
 | **Auto-sync** | Automatický pull pri štarte + plánovaný auto-push |
 | **Export** | CSV · JSON · HTML (baked-in dáta) · kolážové PNG |
 | **Import** | ZIP (EMDB) · PDF fallback · JSON restore |
 | **Hromadný výber** | Výber filmov vo všetkých troch zobrazeniach, označenie zobrazených kariet a hromadné akcie |
 | **Rýchle pridanie** | Pridaj film priamo cez TMDB z nastavení |
 | **Záloha nastavení** | Samostatný JSON iba s konfiguráciou aplikácie, bez filmov, kolekcií a metadát |
+
+**Token iba na zápis:** verejná knižnica sa načítava bez prihlasovania aj pri
+neplatnom tokene na zápis. V Nastaveniach → Sync zadaj fine-grained PAT len pre
+`bucala/Filmy` s **Contents: Read and write** a potvrď **OK**. Aktivuje sa až po
+úspešnej kontrole prístupu k dátam repozitára; oprávnenie na zápis definitívne
+overí až samotné uloženie. Token zostáva v `sessionStorage` aktuálnej karty
+(aj po obnovení stránky), štandardne do jej zatvorenia; obnova relácie
+prehliadačom môže obnoviť aj sessionStorage. Prázdne pole + **OK** ho odstráni.
+Starý token z `localStorage` sa pri aktualizácii odstráni a treba ho zadať znova;
+do súborov nastavení sa token neexportuje. Ak sessionStorage nie je dostupné,
+token zostane iba v pamäti do obnovenia stránky.
+
+Čítanie využíva bežnú HTTP cache a jej revalidáciu bez API tokenu. Odmietnutie
+autentifikácie (401), chýbajúce oprávnenie (403) a limit požiadaviek majú
+odlišné hlásenia. Pri odmietnutom zápise sa auto-push pozastaví do opätovného
+overenia tokenu; lokálne zmeny ostávajú zachované a dajú sa exportovať.
 
 Rýchle pridanie aj admin ukladajú film najprv do prehliadača. Nové filmy zostanú
 v knižnici aj po obnovení stránky pred dokončením auto-pushu. Neuložené lokálne
@@ -153,9 +169,11 @@ exportuj; na GitHub sa odošle až po výslovnom **Uložiť na GitHub**.
 
 V Nastaveniach použi **Uložiť nastavenia do súboru** a na druhom zariadení
 **Načítať nastavenia zo súboru**. Prenesú sa vzhľad a vlastná akcentová farba,
-zobrazenie a radenie, zdroj hodnotení, API kľúče a GitHub token, auto-pull/push,
+zobrazenie a radenie, zdroj hodnotení, TMDB/OMDB API kľúče, auto-pull/push,
 prehrávače vrátane portable ciest, SMB adresa/mapovanie/nazvané zdroje,
-ČSFD Matcher URL a debug režim. Export zahŕňa aj práve upravené vstupné polia.
+ČSFD Matcher URL a debug režim. Export zahŕňa aj práve upravené vstupné polia,
+**okrem GitHub tokenu**. Staršie zálohy s GitHub tokenom sa dajú importovať,
+ale token sa ignoruje; platný token aktuálnej karty import nemení.
 
 Súbor `filmy-nastavenia-YYYY-MM-DD.json` má samostatný verzovaný formát
 `filmy-settings`. **Obsahuje prístupové údaje bez šifrovania. Chráň ho a nezdieľaj
@@ -323,7 +341,7 @@ Filmy/
 │   ├── render.js            Filtre, karty, stránkovanie a detail
 │   ├── ui.js                Témy, radenie a rozloženie
 │   ├── storage.js           Lokálne ukladanie a invalidácia vyhľadávania
-│   ├── sync.js              Rozdelený GitHub sync a ETag
+│   ├── sync.js              Verejné čítanie a overený zápis na GitHub
 │   ├── settings.js          Nastavenia, importy a admin
 │   ├── settings-transfer.js Export/import výlučne nastavení
 │   ├── platform.js          Overená komunikácia s natívnym Android shellom
@@ -400,7 +418,7 @@ Filmy/
 |-----|-------|
 | **Vzhľad** | Téma, skin, akcentová farba, auto téma |
 | **Dáta** | Import / export — JSON, CSV, HTML, ZIP |
-| **Sync** | GitHub PAT token, auto-pull, auto-push |
+| **Sync** | Čítanie bez tokenu, PAT na zápis v aktuálnej karte, auto-pull/push |
 | **Prehrávanie** | MPC-HC / VLC / Portable, lokálna / SMB cesta |
 | **Nástroje** | TMDB admin, ČSFD matcher, manuálny match |
 | **Danger** | Reset databázy, vyčistenie cache |

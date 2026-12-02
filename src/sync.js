@@ -41,9 +41,9 @@ S.ghPullProgress = function ghPullProgress(pct) {
   if (bar) bar.style.width = pct + '%';
 };
 
-S.ghHeaders = function ghHeaders() {
+S.ghHeaders = function ghHeaders(token = S.ghToken) {
   return {
-    'Authorization': 'token ' + S.ghToken,
+    'Authorization': 'Bearer ' + token,
     'Accept':        'application/vnd.github.v3+json',
     'Content-Type':  'application/json'
   };
@@ -75,53 +75,53 @@ S.ghSetEtag = function ghSetEtag(path, etag) {
   try { localStorage.setItem(S.GH_ETAG_KEY, JSON.stringify(m)); } catch (e) {}
 };
 
-S.ghGetSha = function ghGetSha(path) {
-  var hdrs = S.ghHeaders();
-  return fetch(S.ghContentsUrl(path) + '?ref=' + S.GH_BRANCH + '&t=' + Date.now(), { headers: hdrs, cache: 'no-store' })
-    .then(function (r) {
-      if (r.status === 401) throw new Error('401');
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error('GET failed: ' + r.status);
-      return r.json().then(function (d) {
-        if (d.sha) return d.sha;
-        return fetch('https://api.github.com/repos/' + S.GH_REPO + '/git/trees/' + S.GH_BRANCH, { headers: hdrs, cache: 'no-store' })
-          .then(function (tr) { return tr.json(); })
-          .then(function (tree) {
-            var f = (tree.tree || []).find(function (x) { return x.path === path; });
-            return f ? f.sha : null;
-          });
-      });
-    });
+// Keep HTTP status separate from the message: 403 is not always a rate limit.
+S.ghRequestError = async function ghRequestError(response, token) {
+  var status = response.status;
+  var limited = status === 429 || (status === 403 && (response.headers.get('X-RateLimit-Remaining') === '0' || response.headers.get('Retry-After')));
+  var message = status === 401 ? 'GitHub odmietol token (401). Zadaj nový token na zápis.'
+    : limited ? 'GitHub obmedzil počet požiadaviek. Skús uloženie neskôr.'
+    : status === 403 ? 'GitHub odmietol zápis alebo prístup (403). Skontroluj Contents: Read and write pre bucala/Filmy a pravidlá vetvy.'
+    : status === 404 ? 'Repozitár alebo súbor nie je dostupný. Skontroluj výber repozitára v tokene.'
+    : 'GitHub požiadavka zlyhala (HTTP ' + status + ').';
+  if (!token && !limited) message = 'Verejné dáta sa nepodarilo načítať (HTTP ' + status + '). Skontroluj dostupnosť repozitára.';
+  var error = new Error(message);
+  error.status = status;
+  error.limited = !!limited;
+  return error;
 };
 
-S.ghPutFile = function ghPutFile(path, jsonStr, _retried) {
-  var hdrs = S.ghHeaders();
-  var encoded = S.ghEncodeB64(jsonStr);
-  return S.ghGetSha(path).then(function (sha) {
-    var body = {
-      message: 'FilmDB sync ' + new Date().toISOString().slice(0, 10) + ' (' + path + ')',
-      content: encoded,
-      branch: S.GH_BRANCH
-    };
-    if (sha) body.sha = sha;
-    return fetch(S.ghContentsUrl(path), { method: 'PUT', headers: hdrs, body: JSON.stringify(body) })
-      .then(function (r) {
-        return r.json().then(function (d) { return { status: r.status, ok: r.ok, d: d }; });
-      })
-      .then(function (res) {
-        if (res.ok) return res;
-        if ((res.status === 409 || res.status === 422) && !_retried) {
-          return new Promise(function (resolve, reject) {
-            setTimeout(function () { S.ghPutFile(path, jsonStr, true).then(resolve, reject); }, 1200);
-          });
-        }
-        throw new Error((res.d && res.d.message) || ('HTTP ' + res.status));
-      });
+S.ghGetSha = async function ghGetSha(path, token = S.ghToken) {
+  var r = await fetch(S.ghContentsUrl(path) + '?ref=' + encodeURIComponent(S.GH_BRANCH), {
+    headers: S.ghHeaders(token), cache: 'no-store', credentials: 'omit'
   });
+  if (r.status === 404) return null;
+  if (!r.ok) throw await S.ghRequestError(r, token);
+  var file = await r.json();
+  if (!file.sha) throw new Error('GitHub nevrátil SHA súboru. Zápis bol zastavený.');
+  return file.sha;
+};
+
+S.ghPutFile = async function ghPutFile(path, jsonStr, retried = false, token = S.ghToken) {
+  var sha = await S.ghGetSha(path, token);
+  var body = {
+    message: 'FilmDB sync ' + new Date().toISOString().slice(0, 10) + ' (' + path + ')',
+    content: S.ghEncodeB64(jsonStr), branch: S.GH_BRANCH
+  };
+  if (sha) body.sha = sha;
+  var response = await fetch(S.ghContentsUrl(path), {
+    method: 'PUT', headers: S.ghHeaders(token), body: JSON.stringify(body), credentials: 'omit'
+  });
+  if (response.ok) return response.json();
+  if ((response.status === 409 || response.status === 422) && !retried) {
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    return S.ghPutFile(path, jsonStr, true, token);
+  }
+  throw await S.ghRequestError(response, token);
 };
 
 S.ghPush = function ghPush() {
-  if (!S.ghToken) { S.ghSetStatus('Nastav GitHub token.', 'err'); return Promise.resolve(false); }
+  if (!S.ghToken || S._ghWriteBlocked) { S.ghSetStatus('Pre uloženie zadaj a over token na zápis v nastaveniach. Čítanie token nepotrebuje.', 'err'); return Promise.resolve(false); }
   if (S.ghPushInProgress) { S.scheduleAutoPush('busy'); return S._ghPushPromise || Promise.resolve(false); }
   if (!S.all || !S.all.length) {
     S.ghSetStatus('Žiadne dáta na uloženie. Najprv importuj alebo načítaj.', 'err');
@@ -129,6 +129,7 @@ S.ghPush = function ghPush() {
     return Promise.resolve(false);
   }
 
+  var token = S.ghToken;
   var revision = S.getSyncRevision();
   var movieCount = S.all.length;
   // Split model: data.json = core (movies + collections),
@@ -149,14 +150,14 @@ S.ghPush = function ghPush() {
   // movie list + collections are already safely saved and liveCache is
   // re-derivable from TMDB — so a partial failure never loses user data.
   S.ghSetStatus('Nahrávam dáta (1/2)…', 'info');
-  S._ghPushPromise = S.ghPutFile(S.GH_FILE, coreJson)
+  S._ghPushPromise = S.ghPutFile(S.GH_FILE, coreJson, false, token)
     .then(function () {
       // A completed core write confirms this exact library, not edits made
       // while the request was running. Even a later media failure is safe.
       S.acknowledgeSync(revision);
       try { localStorage.removeItem(S.GH_ETAG_KEY); } catch (e) {}
       S.ghSetStatus('Nahrávam hodnotenia (2/2)…', 'info');
-      return S.ghPutFile(S.GH_LIVE_FILE, liveJson);
+      return S.ghPutFile(S.GH_LIVE_FILE, liveJson, false, token);
     })
     .then(function () {
       var ts = new Date().toLocaleTimeString('sk');
@@ -168,12 +169,15 @@ S.ghPush = function ghPush() {
       return true;
     })
     .catch(function (e) {
-      if (e.message === '401') {
-        S.ghSetStatus('❌ Token odmietnutý (401). Skontroluj: oprávnenie, expiráciu, SSO.', 'err');
-        S.toast('GitHub 401: Token neplatný. Vygeneruj nový fine-grained PAT.');
-      } else {
-        S.ghSetStatus('Chyba: ' + e.message, 'err');
+      if ((e.status === 401 || (e.status === 403 && !e.limited)) && token === S.ghToken) {
+        S._ghWriteBlocked = true;
+        if (S.autoPushTimer) clearTimeout(S.autoPushTimer);
+        S.autoPushTimer = null;
+        try { sessionStorage.removeItem(S.GH_KEY); } catch { /* Memory-only mode. */ }
+        if (e.status === 401) S.ghToken = '';
+        S.ghRefreshTokenControls();
       }
+      S.ghSetStatus('Uloženie zlyhalo: ' + e.message + ' Lokálne dáta zostávajú v zariadení.', 'err');
       return false;
     })
     .finally(function () {
@@ -183,40 +187,16 @@ S.ghPush = function ghPush() {
   return S._ghPushPromise;
 };
 
-S.ghFetchFile = function ghFetchFile(path, useEtag) {
-  var headers = Object.assign({}, S.ghToken ? S.ghHeaders() : { 'Accept': 'application/vnd.github.v3+json' });
-  // ghHeaders() sets Content-Type for writes — irrelevant for GET, harmless.
-  var etag = useEtag ? S.ghGetEtag(path) : null;
-  if (etag) headers['If-None-Match'] = etag;
-  var url = S.ghContentsUrl(path) + '?ref=' + S.GH_BRANCH;
-  if (!etag) url += '&t=' + Date.now();
-  return fetch(url, { headers: headers, cache: 'no-store' }).then(function (r) {
-    if (r.status === 304) return { status: 304 };
-    if (r.status === 401) throw new Error('401_UNAUTH');
-    if (r.status === 403) {
-      var reset = r.headers.get('X-RateLimit-Reset');
-      var wait = reset ? Math.ceil((reset * 1000 - Date.now()) / 60000) : '?';
-      throw new Error('403_RATELIMIT:' + wait);
-    }
-    if (r.status === 429) throw new Error('429_RATELIMIT');
-    if (r.status === 404) return { status: 404 };
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    var newEtag = r.headers.get('ETag');
-    return r.json().then(function (file) {
-      if (!file.content && file.download_url) {
-        return fetch(file.download_url + '?t=' + Date.now())
-          .then(function (r2) { if (!r2.ok) throw new Error('download_url failed: ' + r2.status); return r2.text(); })
-          .then(function (txt) { return { status: 200, payload: JSON.parse(txt), etag: newEtag }; });
-      }
-      if (!file.content) return { status: 404 };
-      var b64 = file.content.replace(/\s/g, '');
-      var binary = atob(b64);
-      var bytes = new Uint8Array(binary.length);
-      for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      var raw = new TextDecoder('utf-8').decode(bytes);
-      return { status: 200, payload: JSON.parse(raw), etag: newEtag };
-    });
-  });
+// Public data must never depend on the write token. Let the browser's HTTP
+// cache revalidate raw GitHub responses; manual If-None-Match is not CORS-safe
+// on this host and API ETags cannot be reused for raw content.
+S.ghFetchFile = async function ghFetchFile(path) {
+  var url = 'https://raw.githubusercontent.com/' + S.GH_REPO + '/' +
+    encodeURIComponent(S.GH_BRANCH) + '/' + path;
+  var response = await fetch(url, { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (response.status === 404) return { status: 404 };
+  if (!response.ok) throw await S.ghRequestError(response);
+  return { status: 200, payload: await response.json() };
 };
 
 S.ghPull = function ghPull(options) {
@@ -247,8 +227,7 @@ S.ghPull = function ghPull(options) {
   };
 
   var ghPullAttempt = function (attempt) {
-    // Conditional GET both files; If-None-Match lets GitHub answer 304 (no body)
-    // when nothing changed → skips re-downloading the large data-live.json.
+    // Public raw downloads use HTTP cache revalidation without any credentials.
     var hasLocalMovies = !!(S.all && S.all.length && !pullRevision);
     return Promise.all([S.ghFetchFile(S.GH_FILE, hasLocalMovies), S.ghFetchFile(S.GH_LIVE_FILE, hasLocalMovies)])
       .then(function (res) {
@@ -340,13 +319,8 @@ S.ghPull = function ghPull(options) {
       .catch(function (e) {
         if (hasNewerLocalState()) return keepLocalState();
         var msg = (e && e.message) ? e.message : String(e);
-        if (msg.indexOf('401_UNAUTH') >= 0) {
-          S.ghSetStatus('⚠ Neplatný GitHub token — skontroluj nastavenia.', 'err');
-        } else if (msg.indexOf('403_RATELIMIT') >= 0) {
-          var wait = msg.split(':')[1] || '?';
-          S.ghSetStatus('⏳ GitHub rate limit — skús znova o ' + wait + ' min.', 'err');
-        } else if (msg.indexOf('429_RATELIMIT') >= 0) {
-          S.ghSetStatus('⏳ GitHub rate limit — skús znova o chvíľu.', 'err');
+        if (e.limited || e.status === 401 || e.status === 403) {
+          S.ghSetStatus(msg, 'err');
         } else if (attempt < 2) {
           S.ghSetStatus('Opakujem pokus ' + (attempt + 1) + '/2…', 'info');
           return new Promise(function (resolve) { setTimeout(resolve, 3000); })
@@ -366,34 +340,77 @@ S.ghPull = function ghPull(options) {
   return S._ghPullPromise;
 };
 
+S.ghRefreshTokenControls = function ghRefreshTokenControls() {
+  var input = document.getElementById('ghTokenInp');
+  var status = document.getElementById('ghTokenSt');
+  if (input) {
+    input.value = '';
+    input.placeholder = S.ghToken ? 'Token aktívny do zatvorenia karty' : 'Token iba na zápis';
+  }
+  if (status) {
+    status.textContent = S._ghWriteBlocked ? 'Zápis pozastavený. Skontroluj token a znovu ho over.'
+      : S.ghToken ? '✓ Token overený · do zatvorenia karty' : 'Čítanie funguje bez tokenu.';
+    status.className = 'sett-key-st' + (S._ghWriteBlocked ? ' err' : S.ghToken ? ' ok' : '');
+  }
+};
+
 S.initGhSync = function initGhSync() {
-  S.ghToken = localStorage.getItem('mdb_gh_token') || '';
-  // Never pre-fill token — show placeholder dots if token exists
-  var inp = document.getElementById('ghTokenInp');
-  var st  = document.getElementById('ghTokenSt');
-  if (inp) inp.value = '';
-  if (inp && S.ghToken) inp.placeholder = '••••••••••••••••••••••••••••••••••••••••';
-  if (st && S.ghToken)  { st.textContent = '✓ Token je uložený'; st.className = 'sett-key-st ok'; }
+  // Old permanent tokens are deliberately not activated or migrated silently.
+  try { localStorage.removeItem(S.GH_KEY); } catch { /* Storage may be disabled. */ }
+  try { S.ghToken = sessionStorage.getItem(S.GH_KEY) || ''; } catch { S.ghToken = ''; }
+  S._ghWriteBlocked = false;
+  S.ghRefreshTokenControls();
   if (S.getSyncRevision()) S.scheduleAutoPush('pending-after-reload');
 };
 
-S.validateGhToken = function validateGhToken(token, cb) {
-  fetch('https://api.github.com/user', {
-    headers: {'Authorization': 'token ' + token, 'Accept': 'application/vnd.github.v3+json'}
-  }).then(function(r) {
-    if (r.status === 200) return r.json().then(function(u) { cb(true, u.login); });
-    if (r.status === 401) cb(false, 'Token neplatný alebo expiroval');
-    else cb(false, 'HTTP ' + r.status);
-  }).catch(function(e) { cb(false, e.message); });
+S.validateGhToken = async function validateGhToken(token) {
+  // Validate credentials and access to the actual data, not just /user.
+  // Read access cannot prove write scope: PUT still checks Contents: write.
+  var response = await fetch(S.ghApiFileUrl(), {
+    headers: S.ghHeaders(token), cache: 'no-store', credentials: 'omit'
+  });
+  if (!response.ok) throw await S.ghRequestError(response, token);
+};
+
+S.saveGhToken = async function saveGhToken() {
+  var input = document.getElementById('ghTokenInp');
+  var status = document.getElementById('ghTokenSt');
+  var candidate = input.value.trim();
+  var request = S._ghTokenRequest = (S._ghTokenRequest || 0) + 1;
+  input.value = '';
+  if (!candidate) {
+    S.ghToken = '';
+    S._ghWriteBlocked = false;
+    if (S.autoPushTimer) clearTimeout(S.autoPushTimer);
+    S.autoPushTimer = null;
+    try { sessionStorage.removeItem(S.GH_KEY); localStorage.removeItem(S.GH_KEY); } catch { /* Memory-only mode. */ }
+    S.ghRefreshTokenControls();
+    return true;
+  }
+  if (status) { status.textContent = 'Overujem token…'; status.className = 'sett-key-st'; }
+  try {
+    await S.validateGhToken(candidate);
+    if (request !== S._ghTokenRequest) return false;
+    S.ghToken = candidate;
+    S._ghWriteBlocked = false;
+    try { sessionStorage.setItem(S.GH_KEY, candidate); } catch { /* Keep in memory if storage is unavailable. */ }
+    try { localStorage.removeItem(S.GH_KEY); } catch { /* Storage may be disabled. */ }
+    S.ghRefreshTokenControls();
+    S.toast('Token overený pre túto kartu.');
+    if (S.getSyncRevision()) S.scheduleAutoPush('token-verified');
+    return true;
+  } catch (error) {
+    if (request !== S._ghTokenRequest) return false;
+    if (status) {
+      status.textContent = error.status ? error.message : 'Token sa nepodarilo overiť. Skontroluj pripojenie a skús znova.';
+      status.className = 'sett-key-st err';
+    }
+    return false;
+  }
 };
 
 S.autoCheckGitHub = function autoCheckGitHub() {
   if (S.all.length > 0) return;
-  var es = document.getElementById('emptySt');
-  if (!S.ghToken) {
-    if (es) es.style.display = 'flex';
-    return;
-  }
   // If autoPull is enabled, init() already scheduled a ghPull — don't double-fetch.
   if (S.autoPull) return;
   S.toast('Žiadne lokálne dáta. Načítavam z GitHubu...');
@@ -401,14 +418,14 @@ S.autoCheckGitHub = function autoCheckGitHub() {
 };
 
 S.scheduleAutoPush = function scheduleAutoPush(reason) {
-  if (!S.ghToken || S.prefs.autoPush === false) return;
+  if (!S.ghToken || S._ghWriteBlocked || S.prefs.autoPush === false) return;
   // Legacy recovery may contain only a small part of the remote library.
   // Keep it local until the user explicitly chooses a push or replacement.
   if (S.needsRecoveredLibraryReview()) return;
   if (S.autoPushTimer) clearTimeout(S.autoPushTimer);
   S.autoPushTimer = setTimeout(function() {
     S.autoPushTimer = null;
-    if (S.needsRecoveredLibraryReview()) return;
+    if (!S.ghToken || S._ghWriteBlocked || S.needsRecoveredLibraryReview()) return;
     if (S.ghPushInProgress) { S.scheduleAutoPush('deferred'); return; }
     if (S.all && S.all.length) S.ghPush();
   }, 5000);

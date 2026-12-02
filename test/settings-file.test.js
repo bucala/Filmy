@@ -5,17 +5,17 @@ import { memoryStorage, settingsFixture } from './fixtures/settings.js';
 const file = settings => serializeSettingsFile(settings, 'test', new Date('2026-10-09T12:00:00Z'));
 
 describe('settings-only file format', () => {
-  it('round-trips every allowed setting, including credentials, appearance and sources', () => {
+  it('round-trips settings while excluding the GitHub write token', () => {
     const settings = settingsFixture();
     const content = file(settings);
-    expect(parseSettingsFile(content)).toEqual(settings);
+    expect(parseSettingsFile(content)).toEqual({ ...settings, githubToken: '' });
     expect(Object.keys(JSON.parse(content))).toEqual(['format', 'version', 'appVersion', 'exportedAt', 'settings']);
     expect(JSON.parse(content).exportedAt).toBe('2026-10-09T12:00:00.000Z');
   });
 
   it('accepts a UTF-8 BOM and returns an independent validated snapshot', () => {
     const settings = settingsFixture();
-    expect(parseSettingsFile('\uFEFF' + file(settings))).toEqual(settings);
+    expect(parseSettingsFile('\uFEFF' + file(settings))).toEqual({ ...settings, githubToken: '' });
     const clean = validateSettings(settings);
     clean.preferences.view = 'list'; clean.smbSources[0].name = 'Changed';
     expect(settings.preferences.view).toBe('posterwall');
@@ -71,7 +71,7 @@ describe('settings-only file format', () => {
     const settings = settingsFixture({
       tmdbKey: '', omdbKey: '', githubToken: '', accent: null, smbBase: 'smb://demo:example@nas/Movies/'
     });
-    expect(parseSettingsFile(file(settings))).toEqual(settings);
+    expect(parseSettingsFile(file(settings))).toEqual({ ...settings, githubToken: '' });
   });
 });
 
@@ -83,13 +83,13 @@ describe('settings storage isolation and failure handling', () => {
       mdb_sync_pending: 'pending-revision', mdb_gh_etags: '{"core":"etag"}', copy_permissions: 'untouched'
     };
     const storage = memoryStorage(original);
-    expect(storeSettings(storage, settingsFixture())).toEqual(settingsFixture());
+    expect(storeSettings(storage, settingsFixture())).toEqual(settingsFixture({ githubToken: '' }));
     expect(storage.writes.every(key => Object.values(SETTINGS_STORAGE_KEYS).includes(key))).toBe(true);
     for (const [key, value] of Object.entries(original)) expect(storage.getItem(key)).toBe(value);
     expect(JSON.parse(storage.getItem('mdb_prefs'))).toEqual(settingsFixture().preferences);
     expect(storage.getItem('mdb_auto_pull')).toBe('0');
     expect(storage.getItem('mdb_debug_mode')).toBe('1');
-    expect(storage.getItem('mdb_gh_token')).toBe('test-token');
+    expect(storage.getItem('mdb_gh_token')).toBeNull();
   });
 
   it('validates the whole document before the first storage write', () => {

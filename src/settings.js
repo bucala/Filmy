@@ -287,22 +287,7 @@ S.startCsfdBatch = function startCsfdBatch(){
 S.openSett = function openSett(){
   // Reset advanced section state each time panel opens
   // Sync color picker with current accent
-  // Show GitHub token STATUS (never reveal the actual token)
-  try {
-    var ghT = localStorage.getItem('mdb_gh_token') || '';
-    var ghInp = document.getElementById('ghTokenInp');
-    var ghSt  = document.getElementById('ghTokenSt');
-    if (ghInp) {
-      ghInp.value = ''; // Never pre-fill with token
-      ghInp.placeholder = ghT
-        ? '••••••••••••••••••••••••••••••••••••••••'
-        : 'ghp_... Personal Access Token';
-    }
-    if (ghSt) {
-      ghSt.textContent = ghT ? '✓ Token je uložený' : '';
-      ghSt.className   = ghT ? 'sett-key-st ok' : 'sett-key-st';
-    }
-  } catch(e) {}
+  S.ghRefreshTokenControls();
   // Sync accent color picker
   try {
     var ac = JSON.parse(localStorage.getItem(S.ACCENT_KEY) || 'null');

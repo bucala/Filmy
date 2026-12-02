@@ -110,19 +110,29 @@ function expectMoviesUnchanged() {
 describe('settings export/import integration', () => {
   it('captures all settings and unsaved fields without changing storage or showing the saved token', () => {
     S.prefs.retiredOption = { movies: [] };
-    expect(S.collectSettings()).toEqual(settingsFixture());
+    expect(S.collectSettings()).toEqual(settingsFixture({ githubToken: '' }));
     nodes.get('ghTokenInp').value = ' new-test-token ';
     nodes.get('omdbKeyInp').value = ' new-test-omdb ';
     nodes.get('autoPullTog').checked = true;
     nodes.get('csfdMatcherUrlInp').value = 'matcher.example/new';
     const settings = S.collectSettings();
-    expect(settings.githubToken).toBe('new-test-token');
+    expect(settings.githubToken).toBe('');
     expect(settings.omdbKey).toBe('new-test-omdb');
     expect(settings.autoPull).toBe(true);
     expect(settings.csfdMatcherUrl).toBe('https://matcher.example/new');
     expect(storage.writes).toEqual([]);
     expectMoviesUnchanged();
   });
+  it('ignores a token in a legacy settings backup without replacing the verified tab credential', () => {
+    S.ghToken = 'verified-session';
+    const legacy = JSON.parse(content(settingsFixture()));
+    legacy.settings.githubToken = 'unverified-legacy-token';
+    expect(S.importSettingsText(JSON.stringify(legacy))).toBe(true);
+    expect(S.ghToken).toBe('verified-session');
+    expect(storage.getItem('mdb_gh_token')).toBeNull();
+    expectMoviesUnchanged();
+  });
+
   it('restores the theme accent input when a file has no custom accent', () => {
     S.applySettingsFromFile(settingsFixture({ accent: null }));
     expect(nodes.get('colorCustom').value).toBe('#22aa33');
@@ -147,7 +157,7 @@ describe('settings export/import integration', () => {
     const [action, payload] = S.nativeAppRequest.mock.calls[0];
     expect(action).toBe('saveSettings');
     expect(payload.filename).toMatch(/^filmy-nastavenia-\d{4}-\d{2}-\d{2}\.json$/);
-    expect(parseSettingsFile(payload.content)).toEqual(settingsFixture());
+    expect(parseSettingsFile(payload.content)).toEqual(settingsFixture({ githubToken: '' }));
     expect(storage.writes).toEqual([]);
     expectMoviesUnchanged();
   });
@@ -265,7 +275,7 @@ describe('settings export/import integration', () => {
     const writable = { write: vi.fn().mockResolvedValue(), close: vi.fn().mockResolvedValue(), abort: vi.fn() };
     globalThis.window.showSaveFilePicker = vi.fn().mockResolvedValue({ createWritable: async () => writable });
     expect(await S.exportSettingsFile()).toBe(true);
-    expect(parseSettingsFile(writable.write.mock.calls[0][0])).toEqual(settingsFixture());
+    expect(parseSettingsFile(writable.write.mock.calls[0][0])).toEqual(settingsFixture({ githubToken: '' }));
     expect(writable.close).toHaveBeenCalledOnce();
     writable.write.mockRejectedValue(new Error('Full disk'));
     expect(await S.exportSettingsFile()).toBe(false);

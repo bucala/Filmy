@@ -579,9 +579,9 @@
       </label>
     </div>
     <div class="sett-btn-hint">Odporúčané: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">fine-grained token</a> obmedzený len na repozitár <code>bucala/Filmy</code>, oprávnenie <b>Contents: Read and write</b> a krátka expirácia (napr. 30–90 dní).</div>
-    <div class="sett-btn-hint" style="color:#e0a030;border-left:2px solid #e0a030;padding-left:8px;margin-top:4px">⚠ Token sa ukladá v prehliadači (localStorage). Nepoužívaj classic token so širokým scope <code>repo</code> ani token bez expirácie — pri kompromitácii by mal prístup k všetkým tvojim repozitárom.</div>
+    <div class="sett-btn-hint" style="color:#e0a030;border-left:2px solid #e0a030;padding-left:8px;margin-top:4px">Čítanie verejnej databázy funguje bez tokenu. Token sa po overení používa iba na zápis a zostáva v tejto karte do jej zatvorenia; neexportuje sa do nastavení. Prázdne pole + OK token odstráni.</div>
     <div class="sett-key-row" style="margin-top:6px">
-      <input class="sett-key-inp" id="ghTokenInp" type="password" placeholder="ghp_... Personal Access Token" autocomplete="new-password">
+      <input class="sett-key-inp" id="ghTokenInp" type="password" placeholder="Token iba na zápis" autocomplete="new-password">
       <button class="sett-icon-btn" style="background:var(--gold);color:#0a0a0f;border-color:var(--gold)" id="ghTokenSave">OK</button>
     </div>
     <div class="sett-key-st" id="ghTokenSt"></div>

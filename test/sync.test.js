@@ -6,7 +6,7 @@ import { S } from '../src/state.js';
 import '../src/storage.js';
 import '../src/sync.js';
 
-let localStorage;
+let localStorage, sessionStorage;
 
 function deferred() {
   let resolve, reject;
@@ -29,10 +29,13 @@ beforeEach(() => {
     removeItem: vi.fn(key => values.delete(key))
   };
   vi.stubGlobal('localStorage', localStorage);
+  const session = new Map();
+  sessionStorage = { getItem: key => session.get(key) || null, setItem: (key, value) => session.set(key, value), removeItem: key => session.delete(key) };
+  vi.stubGlobal('sessionStorage', sessionStorage);
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   Object.assign(S, {
     SK: 'movies', LK: 'live', FK: 'favs', WK: 'watchlist', VK: 'watched', VDK: 'dates',
-    SYNC_PENDING_KEY: 'pending', GH_ETAG_KEY: 'etags', GH_FILE: 'data.json', GH_LIVE_FILE: 'data-live.json',
+    SYNC_PENDING_KEY: 'pending', GH_KEY: 'mdb_gh_token', _ghWriteBlocked: false, GH_ETAG_KEY: 'etags', GH_FILE: 'data.json', GH_LIVE_FILE: 'data-live.json',
     _syncRevision: '', _syncEpoch: 0, _ghPullRunning: false, _ghPullPromise: null,
     ghPushInProgress: false, _ghPushPromise: null, ghToken: 'unit-test-only',
     all: [{ id: 1, num: 1, title: 'Original' }], liveCache: {},
@@ -211,6 +214,32 @@ describe('acknowledging the actual uploaded snapshot', () => {
     expect(S.ghPushInProgress).toBe(false);
   });
 
+  it.each([401, 403])('preserves pending edits and stops auto-push after rejected write (%s)', async status => {
+    vi.stubGlobal('document', { getElementById: () => null });
+    S.prefs.autoPush = true;
+    S.saveMovies();
+    const pending = S.getSyncRevision();
+    sessionStorage.setItem(S.GH_KEY, S.ghToken);
+    S.ghPutFile.mockRejectedValueOnce(Object.assign(new Error('Rejected write'), { status }));
+    expect(await S.ghPush()).toBe(false);
+    expect(S.getSyncRevision()).toBe(pending);
+    expect(S._ghWriteBlocked).toBe(true);
+    expect(sessionStorage.getItem(S.GH_KEY)).toBeNull();
+    S.scheduleAutoPush('edit-after-denial');
+    expect(S.autoPushTimer).toBeNull();
+    expect(S.ghSetStatus).toHaveBeenLastCalledWith(expect.stringContaining('Lokálne dáta'), 'err');
+  });
+
+  it('does not log out a write token on rate limiting', async () => {
+    S.saveMovies();
+    const token = S.ghToken;
+    S.ghPutFile.mockRejectedValueOnce(Object.assign(new Error('Rate limited'), { status: 403, limited: true }));
+    expect(await S.ghPush()).toBe(false);
+    expect(S.ghToken).toBe(token);
+    expect(S._ghWriteBlocked).toBe(false);
+    expect(S.getSyncRevision()).not.toBe('');
+  });
+
   it('acknowledges a saved core even if the separately uploaded media cache fails', async () => {
     S.saveMovies();
     S.ghPutFile.mockResolvedValueOnce({ ok: true }).mockRejectedValueOnce(new Error('Media write failed'));
@@ -226,7 +255,7 @@ describe('pending auto-sync after reload', () => {
     vi.stubGlobal('document', { getElementById: () => null });
     localStorage.setItem(S.SK, JSON.stringify(S.all));
     localStorage.setItem('mdb_empty', '1');
-    localStorage.setItem('mdb_gh_token', 'unit-test-only');
+    sessionStorage.setItem('mdb_gh_token', 'unit-test-only');
     S.prefs.autoPush = true;
     S.all = S.loadMovies();
     expect(S.needsRecoveredLibraryReview()).toBe(true);
@@ -241,7 +270,7 @@ describe('pending auto-sync after reload', () => {
     vi.stubGlobal('document', { getElementById: () => null });
     localStorage.setItem(S.SK, JSON.stringify(S.all));
     localStorage.setItem('mdb_empty', '1');
-    localStorage.setItem('mdb_gh_token', 'unit-test-only');
+    sessionStorage.setItem('mdb_gh_token', 'unit-test-only');
     S.prefs.autoPush = true;
     S.all = S.loadMovies();
     S.all.push({ id: 2, num: 2, title: 'Added after recovery' });
@@ -278,11 +307,11 @@ describe('pending auto-sync after reload', () => {
     expect(S.getSyncRevision()).toBe('');
   });
 
-  it('resumes a pending upload only with a saved token and auto-push enabled', async () => {
+  it('resumes a pending upload only with a verified tab token and auto-push enabled', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('document', { getElementById: () => null });
     localStorage.setItem(S.SYNC_PENDING_KEY, 'pending-before-reload');
-    localStorage.setItem('mdb_gh_token', 'unit-test-only');
+    sessionStorage.setItem('mdb_gh_token', 'unit-test-only');
     S.prefs.autoPush = true;
     S.initGhSync();
     expect(S.ghPutFile).not.toHaveBeenCalled();
@@ -302,11 +331,11 @@ describe('pending auto-sync after reload', () => {
     expect(S.getSyncRevision()).toBe('pending-before-reload');
   });
 
-  it('respects disabled auto-push even when a token is saved', async () => {
+  it('respects disabled auto-push even when a tab token is saved', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('document', { getElementById: () => null });
     localStorage.setItem(S.SYNC_PENDING_KEY, 'pending-before-reload');
-    localStorage.setItem('mdb_gh_token', 'unit-test-only');
+    sessionStorage.setItem('mdb_gh_token', 'unit-test-only');
     S.initGhSync();
     await vi.advanceTimersByTimeAsync(5000);
     expect(S.ghPutFile).not.toHaveBeenCalled();

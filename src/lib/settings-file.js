@@ -79,7 +79,7 @@ export function serializeSettingsFile(settings, appVersion, now = new Date()) {
   const content = JSON.stringify({
     format: SETTINGS_FORMAT, version: SETTINGS_VERSION,
     appVersion: String(appVersion || ''), exportedAt: now.toISOString(),
-    settings: validateSettings(settings)
+    settings: { ...validateSettings(settings), githubToken: '' }
   }, null, 2);
   if (new TextEncoder().encode(content).length > MAX_SETTINGS_BYTES) {
     throw new Error('Súbor nastavení je príliš veľký (maximum 256 KiB).');
@@ -102,9 +102,9 @@ export function parseSettingsFile(content) {
 }
 
 export function storeSettings(storage, settings) {
-  const clean = validateSettings(settings);
+  const clean = { ...validateSettings(settings), githubToken: '' };
   const entries = Object.entries(SETTINGS_STORAGE_KEYS).map(([field, key]) => {
-    const value = clean[field];
+    const value = field === 'githubToken' ? null : clean[field];
     return [key, value === null ? null : JSON_FIELDS.has(field) ? JSON.stringify(value) :
       BOOLEAN_FIELDS.has(field) ? (value ? '1' : '0') : value];
   });

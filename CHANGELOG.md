@@ -26,6 +26,7 @@ Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/).
 - **Testy štartu desktopu**: overenie vypnutia GPU akcelerácie pred pripravenosťou Electronu na Windows a zachovania predvoleného vykresľovania na Linux/macOS (`test/desktop-startup.test.js`).
 
 ### Opravené
+- **GitHub synchronizácia (2026-12-02)**: verejné dáta sa načítavajú bez tokenu cez raw GitHub. Odmietnutý token už neblokuje čítanie; nový token sa aktivuje až po kontrole prístupu k repozitáru, chybné nahradenie zachová predchádzajúci token. HTTP 401, 403 a limity majú odlíšené hlásenia; odmietnutý zápis pozastaví auto-push a zachová lokálne zmeny.
 - **Zvislá TV navigácia**: výber smeru používa aj hranice a prekrytie prvkov namiesto samotných stredov, vrátane širokého tlačidla Prehráť v detaile. Oneskorený autofocus nepreberá platný fokus a neotvára už zavretý panel.
 - **YouTube trailery na TV**: nový dôveryhodný main-frame bridge otvára oficiálnu YouTube TV/mobilnú aplikáciu s overeným video ID alebo vyhľadávaním namiesto problematického iframe; web/telefón ostávajú pri vloženom prehrávaní.
 - **Obnovené nastavenia**: vlastná akcentová farba sa pri štarte nestratí a výslovne vymazané API kľúče/SMB adresa sa nenahradia historickým predvoleným obsahom.
@@ -51,6 +52,7 @@ Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/).
 - **Hromadný výber a filtre**: stav výberu sa zachová pri prekreslení, tlačidlá oznamujú svoj stav a označenie všetkých jasne zahŕňa iba zobrazené filmy
 
 ### Zmenené
+- **Token na zápis**: používa sa iba v aktuálnej karte (`sessionStorage`, pri jeho nedostupnosti iba pamäť); pôvodný token z `localStorage` sa odstráni a treba ho znova zadať. Token sa neexportuje a staršie zálohy ho pri importe neaktivujú. Prázdne pole + OK token vymaže. Čítanie využíva HTTP cache namiesto ručne posielaných API ETags.
 - **Predvolené hodnotenia ČSFD**: nové alebo neplatné preferencie používajú ČSFD; existujúca platná voľba TMDB/IMDb/ČSFD sa neprepisuje.
 - **Tlačidlá nastavení**: pôvodné Uložiť všetky nastavenia nahradené uložením do súboru a pridané načítanie zo súboru; filmové exporty/importy zostávajú oddelené.
 - **Offline moduly**: aktualizovaná shell cache zahŕňa nové preferencie, trailerový bridge a prenos nastavení; cache posterov zostáva zachovaná.
