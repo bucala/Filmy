@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-30T23:07:28.066Z",
+  "updated": "2026-12-06T18:01:27.489Z",
   "movies": [
     {
       "id": 1,
@@ -48242,6 +48242,33 @@
       "_localPath": "W:\\Movies\\2026 - Street Fighter.mkv",
       "_csfdUrl": "https://www.csfd.sk/film/1721046-street-fighter/prehlad/",
       "_pctCsfd": 62
+    },
+    {
+      "id": 1777,
+      "num": 1777,
+      "title": "Clayface",
+      "year": 2026,
+      "director": "James Watkins",
+      "genres": [
+        "Horror",
+        "Thriller",
+        "Science Fiction"
+      ],
+      "country": "US",
+      "duration": "109 min",
+      "cast": "Tom Rhys Harries, Naomi Ackie, Eddie Marsan, Max Minghella, David Dencik, Francesca Corney, Ruby Sear, Wil Coban, Joshua James, Jake Curran",
+      "description": "Příběh sleduje strhující pád talentovaného herce, jehož hvězda v Hollywoodu prudce stoupá. Když však jeho kariéru i osobní život začnou rozkládat posedlost, manipulace a nebezpečný vědecký experiment slibující dokonalou proměnu, stává se z něj něco mnohem děsivějšího než jen zlomený muž. Ztráta identity, hranice mezi láskou a posedlostí a ničivá cena ambicí se v tomto příběhu prolínají do mrazivé spirály, na jejímž konci čeká zrození monstra – bytosti bez pevné podoby, ale s nezastavitelnou touh",
+      "poster_thumb": "https://image.tmdb.org/t/p/w185/9l1NuFjel2j89hiuiJbsxfblqjy.jpg",
+      "rating": 0,
+      "tmdbId": 1400940,
+      "moods": [],
+      "_yt": "f7jlCqdtwdM",
+      "_tmdbUrl": "https://www.themoviedb.org/movie/1400940",
+      "_imdbUrl": null,
+      "_localPath": "W:\\Movies\\2026 - Clayface.mkv",
+      "_rtScore": 77,
+      "_csfdUrl": "https://www.csfd.cz/film/1609802-clayface/prehled/",
+      "_pctCsfd": 78
     }
   ],
   "favourites": [],
