@@ -69,3 +69,38 @@ export function createCopyMeter() {
 export function copyBusy(phase) {
   return phase === 'scanning' || phase === 'copying' || phase === 'cancelling';
 }
+
+export const MOVIE_LIST_TYPE = 'filmy-movie-list';
+
+/** Builds the exportable JSON object for a "Vytvor zoznam" selection. Stores
+    num (the stable, library-specific match key) plus title/year for a
+    human-readable file and as a matching fallback. */
+export function buildMovieList(movies, name) {
+  return {
+    type: MOVIE_LIST_TYPE,
+    version: 1,
+    name: String(name || 'Zoznam filmov'),
+    exportedAt: new Date().toISOString(),
+    movies: (movies || []).map(m => ({ num: m.num, title: String(m.title || ''), year: m.year || null }))
+  };
+}
+
+/** Matches a previously-exported list against the current library: by num
+    first (stable within one install), falling back to a case-insensitive
+    title+year match for entries whose num no longer resolves (e.g. after a
+    re-import that renumbered the library). Returns the matched movie ids
+    plus the entries that matched nothing, so the UI can report both. */
+export function matchMovieList(list, allMovies) {
+  const entries = (list && Array.isArray(list.movies)) ? list.movies : [];
+  const byNum = new Map(allMovies.map(m => [m.num, m]));
+  const byTitleYear = new Map(allMovies.map(m => [String(m.title || '').trim().toLowerCase() + '|' + (m.year || ''), m]));
+  const ids = [];
+  const missing = [];
+  entries.forEach(entry => {
+    const byNumMatch = entry && entry.num != null ? byNum.get(entry.num) : null;
+    const key = String((entry && entry.title) || '').trim().toLowerCase() + '|' + ((entry && entry.year) || '');
+    const match = byNumMatch || byTitleYear.get(key);
+    if (match) ids.push(match.id); else missing.push(entry);
+  });
+  return { ids, missing };
+}
