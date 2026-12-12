@@ -133,7 +133,7 @@ Pre **Portable** režim: stiahni `.reg` a `.bat` z nastavení → ulož do `W:\P
 | **GitHub Sync** | Čítanie verejných `data.json` a `data-live.json` bez tokenu cez raw GitHub; zápis cez GitHub API s overeným tokenom |
 | **Auto-sync** | Automatický pull pri štarte + plánovaný auto-push |
 | **Export** | CSV · JSON · HTML (baked-in dáta) · kolážové PNG |
-| **Import** | ZIP (EMDB) · PDF fallback · JSON restore |
+| **Import** | ZIP (EMDB, vrátane oboch formátov zoznamu filmov v `index.html`) · PDF fallback · JSON restore |
 | **Hromadný výber** | Výber filmov vo všetkých troch zobrazeniach, označenie zobrazených kariet a hromadné akcie |
 | **Rýchle pridanie** | Pridaj film priamo cez TMDB z nastavení |
 | **Záloha nastavení** | Samostatný JSON iba s konfiguráciou aplikácie, bez filmov, kolekcií a metadát |
@@ -192,12 +192,36 @@ načítanie funguje cez výber súboru.
 Pred odinštalovaním appky alebo zmenou podpisového kľúča zálohuj filmy
 samostatne cez **Export JSON**. Súbor nastavení nenahrádza zálohu knižnice.
 
+### Vytvor zoznam
+
+Samostatná funkcia na rýchly výber a export zoznamu filmov — bez priečinkov,
+bez prenosu súborov, nezávislá od Kopírovania.
+
+1. Zapni **Vytvor zoznam** v navigácii (vlastná ikona, oddelená od Kopírovania).
+   Filmy označ samostatným tlačidlom v rohu karty; kliknutím na jej zvyšok
+   naďalej otvoríš detail. Výber zostane zachovaný pri hľadaní, filtrovaní aj
+   prepnutí zoznam/grid/posterwall.
+2. V spodnej lište stlač **Exportovať zoznam**, zadaj názov a stiahne sa malý
+   JSON súbor (`type`, `name`, dátum exportu a pre každý film iba číslo, názov
+   a rok — nie celý záznam).
+3. Súbor neskôr naimportuj v okne **Kopírovania** (pozri nižšie) a rovnaký výber
+   sa okamžite obnoví na kopírovanie.
+
+Vo webovej verzii (nie v Android/Electron/TV appke) sa pri prvom načítaní appky
+na 2 sekundy zobrazí krátke upozornenie na túto funkciu. Je zapnuté predvolene;
+zatvorí sa sám, krížikom, alebo zaškrtnutím **Už nezobrazovať**. V
+**Nastavenia → Nástroje** je rovnaký prepínač na jeho opätovné zapnutie alebo
+vypnutie.
+
 ### Kopírovanie lokálnych filmov
 
 1. Zapni **Kopírovanie** v navigácii. Filmy označ samostatným tlačidlom v rohu
    karty; kliknutím na jej zvyšok naďalej otvoríš detail. Výber zostane zachovaný
    pri hľadaní, filtrovaní aj prepnutí zoznam/grid/posterwall. Na TV sa dá
-   šípkami prejsť z karty na tlačidlo výberu.
+   šípkami prejsť z karty na tlačidlo výberu. Priamo v paneli (krok 2) môžeš
+   namiesto ručného označovania naimportovať súbor vytvorený funkciou
+   **Vytvor zoznam** — výber sa predvyplní a dá sa ďalej upravovať kliknutím
+   na karty, rovnako ako pri ručnom výbere.
 2. V spodnej lište otvor panel a vyber **zdrojový aj cieľový priečinok na
    tomto zariadení**, napríklad disk alebo USB. Windows cesta uložená pri filme
    nie je automatickým oprávnením na prístup k súboru na inom zariadení.
@@ -347,7 +371,8 @@ Filmy/
 │   ├── platform.js          Overená komunikácia s natívnym Android shellom
 │   ├── players.js           Prehrávanie a cesty k filmom
 │   ├── tv.js                Navigácia diaľkovým ovládačom
-│   ├── copy.js              Výber, prenosová fronta a platformové adaptéry
+│   ├── copy.js              Kopírovanie: výber, prenosová fronta, platformové adaptéry a import zoznamu
+│   ├── list.js               "Vytvor zoznam": vlastný výber, export zoznamu a uvítacie okno (web)
 │   └── lib/                 Čisté, testovateľné helpery
 │       ├── browse.js         Vyhľadávanie, cache, debounce a stránkovanie
 │       ├── library.js        Trvalé uloženie, identity filmov a TMDB metadáta
@@ -356,6 +381,7 @@ Filmy/
 │       ├── settings-file.js  Verzionovaný formát, validácia a allowlist nastavení
 │       ├── trailer.js        Normalizácia overených YouTube videí a vyhľadávania
 │       ├── preferences.js    Predvolené preferencie a zdroj hodnotení
+│       ├── changelog.js      Parsovanie a render posledných záznamov pre About
 │       └── …                Text, parsovanie, cesty, navigácia a sync
 ├── test/                    Vitest unit testy
 ├── portable-handler.js      Portable prehrávač modul
@@ -420,8 +446,9 @@ Filmy/
 | **Dáta** | Import / export — JSON, CSV, HTML, ZIP |
 | **Sync** | Čítanie bez tokenu, PAT na zápis v aktuálnej karte, auto-pull/push |
 | **Prehrávanie** | MPC-HC / VLC / Portable, lokálna / SMB cesta |
-| **Nástroje** | TMDB admin, ČSFD matcher, manuálny match |
+| **Nástroje** | TMDB admin, ČSFD matcher, manuálny match, uvítacie okno pre Vytvor zoznam |
 | **Danger** | Reset databázy, vyčistenie cache |
+| **About** | Posledných 5 záznamov z CHANGELOG.md |
 
 ---
 

@@ -1530,3 +1530,32 @@ html.tv .tv-act-btn:focus{border-color:var(--primary);background:rgba(var(--gold
 }
 .tv .copy-select{width:44px;height:44px}
 .tv .copy-btn:focus-visible,.tv .copy-select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+
+/* Movie list creation ("Vytvor zoznam"): selection only, no copy engine. */
+.list-mode .mcard,.list-mode .pwcard{position:relative}
+.list-mode{padding-bottom:108px!important}
+.list-select{position:absolute;top:8px;left:8px;z-index:6;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--outline);border-radius:12px;background:var(--surface-1);color:var(--text);cursor:pointer;box-shadow:var(--el1)}
+.list-select.selected{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.list-mode .list-sel{border-color:var(--primary);outline:2px solid var(--primary);outline-offset:-2px}
+.list-mode .lcard{padding-left:50px}
+.list-mode .lcard .list-select{top:50%;transform:translateY(-50%)}
+.tv .list-select{width:44px;height:44px}
+.tv .list-select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+@media(max-width:600px){
+  .list-dock{right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:calc(100vw - 16px);gap:8px;padding:10px}
+}
+
+/* About tab: last N changelog entries, fetched and rendered at runtime. */
+.about-chlog-entry{border:1px solid var(--border);border-radius:12px;padding:4px 12px;margin-bottom:8px}
+.about-chlog-entry summary{cursor:pointer;padding:8px 0;font-weight:600;font-size:13px}
+.about-chlog-body{font-size:12.5px;line-height:1.6;color:var(--text2);padding-bottom:8px}
+.about-chlog-body ul{margin:4px 0 8px 18px}
+.about-chlog-body li{margin-bottom:4px}
+.about-chlog-body .chlog-sub{font-weight:700;margin:8px 0 4px;color:var(--text)}
+.about-chlog-body p{margin:4px 0}
+
+/* Web-only promo popup advertising "Vytvor zoznam". */
+.list-promo{position:fixed;z-index:800;top:14px;right:14px;max-width:min(360px,calc(100vw - 28px));display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px solid var(--outline);border-radius:16px;background:var(--surface-3);box-shadow:var(--el3);font-size:12.5px;line-height:1.5;opacity:0;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.list-promo.show{opacity:1;transform:translateY(0);pointer-events:auto}
+.list-promo-chk{display:flex;align-items:center;gap:6px;color:var(--text2);cursor:pointer}
+.list-promo-x{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--text2);cursor:pointer;font-size:13px;padding:4px}
