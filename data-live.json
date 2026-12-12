@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-12T13:13:32.052Z",
+  "updated": "2026-12-12T13:15:53.008Z",
   "liveCache": {
     "1": {
       "pct": 74,
@@ -14145,6 +14145,14 @@
       "backdropUrl": "https://image.tmdb.org/t/p/w1280/a1Vxv9ExM4LyyQukguWqlQrx8xe.jpg",
       "tmdbUrl": "https://www.themoviedb.org/movie/1515392",
       "imdbUrl": "https://www.imdb.com/title/tt37593192/"
+    },
+    "1779": {
+      "pct": 35,
+      "ytKey": null,
+      "posterUrl": "https://image.tmdb.org/t/p/w300/h7FBZqDELYkhFjqeGnBOe9QvWOr.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w1280/Cf5DY5LR8aveHlN5DAuao0o9Gm.jpg",
+      "tmdbUrl": "https://www.themoviedb.org/movie/1510556",
+      "imdbUrl": "https://www.imdb.com/title/tt23807030/"
     }
   }
 }
