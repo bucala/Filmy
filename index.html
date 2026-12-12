@@ -87,6 +87,9 @@
         <button class="hdr-act hdr-act-copy" id="btnCopy" type="button" title="Vybrať filmy na kopírovanie" aria-label="Kopírovanie" aria-pressed="false">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
         </button>
+        <button class="hdr-act hdr-act-list" id="btnCreateList" type="button" title="Vytvoriť a exportovať zoznam filmov" aria-label="Vytvor zoznam">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/></svg>
+        </button>
         <button class="hdr-act hdr-act-map" id="btnMap" title="Filmová mapa" aria-label="Filmová mapa">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"/></svg>
         </button>
@@ -169,6 +172,7 @@
 
 <section id="copyDock" class="copy-dock hidden" aria-label="Kopírovanie filmov">
   <div class="copy-dock-info"><strong id="copyDockTitle">0 vybraných filmov</strong><span id="copyDockText">Karty môžeš ďalej prezerať.</span><div class="copy-dock-track" aria-hidden="true"><div id="copyDockFill"></div></div></div>
+  <button id="copyDockExportList" class="copy-btn" type="button" title="Exportovať výber ako zoznam filmov">Vytvor zoznam</button>
   <button id="copyDockOpen" class="copy-btn primary" type="button">Kopírovanie</button>
   <button id="copyDockExit" class="copy-btn" type="button" aria-label="Ukončiť výber filmov" title="Ukončiť výber, prebiehajúci prenos sa nezastaví">✕</button>
 </section>
@@ -178,7 +182,7 @@
     <div class="copy-body">
       <p id="copyHelp">Vyber zdrojový a cieľový priečinok na tomto zariadení. Hľadám presný názov a uloženú relatívnu cestu, nie podobný film. V cieli vytvorím nový priečinok Filmy-…; existujúce súbory neprepíšem.</p>
       <p id="copySupport" class="copy-support"></p>
-      <div class="copy-selection-actions"><button id="copySelectVisible" class="copy-btn" type="button">Vybrať zobrazené</button><button id="copyClearSelection" class="copy-btn" type="button">Zrušiť výber</button></div>
+      <div class="copy-selection-actions"><button id="copySelectVisible" class="copy-btn" type="button">Vybrať zobrazené</button><button id="copyClearSelection" class="copy-btn" type="button">Zrušiť výber</button><button id="copyImportList" class="copy-btn" type="button">Importovať zoznam</button><input type="file" id="copyImportListInp" accept=".json,application/json" style="display:none"></div>
       <div class="copy-roots">
         <div><span class="copy-label">1. Zdroj filmov</span><button id="copyPickSource" class="copy-btn" type="button">Vybrať zdroj</button><span id="copySourceName" class="copy-root-name">Žiadny priečinok</span></div>
         <div><span class="copy-label">2. Cieľ, disk alebo zložka</span><button id="copyPickDestination" class="copy-btn" type="button">Vybrať cieľ</button><span id="copyDestinationName" class="copy-root-name">Žiadny priečinok</span></div>

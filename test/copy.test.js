@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { copyItem, copyFolderName, validCopyName, createCopyMeter, formatBytes, formatCopyTime } from '../src/lib/copy.js';
+import { copyItem, copyFolderName, validCopyName, createCopyMeter, formatBytes, formatCopyTime, buildMovieList, matchMovieList, MOVIE_LIST_TYPE } from '../src/lib/copy.js';
 
 describe('copy selection and real transfer measurements', () => {
   it('uses the actual local filename and most-specific relative paths first', () => {
@@ -67,5 +67,50 @@ describe('copy selection and real transfer measurements', () => {
     expect(formatCopyTime(61)).toBe('01:01');
     expect(formatCopyTime(3661)).toBe('1:01:01');
     expect(formatCopyTime(NaN)).toBe('Meriam…');
+  });
+});
+
+describe('buildMovieList / matchMovieList ("Vytvor zoznam" export+import)', () => {
+  const library = [
+    { id: 11, num: 101, title: 'Alpha', year: 2020 },
+    { id: 22, num: 102, title: 'Beta', year: 2021 },
+    { id: 33, num: 103, title: 'Gamma', year: 2022 }
+  ];
+
+  it('builds an exportable list carrying num/title/year, not the full movie record', () => {
+    const list = buildMovieList([library[0], library[2]], 'Pre USB');
+    expect(list.type).toBe(MOVIE_LIST_TYPE);
+    expect(list.name).toBe('Pre USB');
+    expect(typeof list.exportedAt).toBe('string');
+    expect(list.movies).toEqual([
+      { num: 101, title: 'Alpha', year: 2020 },
+      { num: 103, title: 'Gamma', year: 2022 }
+    ]);
+  });
+
+  it('matches re-imported entries back to the current library by num', () => {
+    const list = buildMovieList([library[0], library[1]], 'x');
+    const { ids, missing } = matchMovieList(list, library);
+    expect(ids).toEqual([11, 22]);
+    expect(missing).toEqual([]);
+  });
+
+  it('falls back to a case-insensitive title+year match when num no longer resolves', () => {
+    const list = { type: MOVIE_LIST_TYPE, movies: [{ num: 999, title: 'alpha', year: 2020 }] };
+    const { ids, missing } = matchMovieList(list, library);
+    expect(ids).toEqual([11]);
+    expect(missing).toEqual([]);
+  });
+
+  it('reports entries that match nothing, without throwing', () => {
+    const list = { type: MOVIE_LIST_TYPE, movies: [{ num: 999, title: 'Nope', year: 1900 }] };
+    const { ids, missing } = matchMovieList(list, library);
+    expect(ids).toEqual([]);
+    expect(missing).toEqual([{ num: 999, title: 'Nope', year: 1900 }]);
+  });
+
+  it('handles a missing or malformed movies array gracefully', () => {
+    expect(matchMovieList({ type: MOVIE_LIST_TYPE }, library)).toEqual({ ids: [], missing: [] });
+    expect(matchMovieList(null, library)).toEqual({ ids: [], missing: [] });
   });
 });

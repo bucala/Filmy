@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseEMDB, parseCsvLine, parseCsfdPercent, parseEmdbCsv } from '../src/lib/parse.js';
+import { parseEMDB, parseCsvLine, parseCsfdPercent, parseEmdbCsv, parseEmdbIndexThumbnails } from '../src/lib/parse.js';
 
 describe('parseEMDB', () => {
   it('parses a single entry with meta, director, cast and description', () => {
@@ -110,5 +110,78 @@ describe('parseCsfdPercent', () => {
     expect(parseCsfdPercent(null)).toBeNull();
     expect(parseCsfdPercent('abc')).toBeNull();
     expect(parseCsfdPercent('250')).toBeNull();
+  });
+});
+
+describe('parseEmdbIndexThumbnails', () => {
+  // Reproduces the real EMDB export bug: the SAME index.html lists the
+  // catalogue twice, in two different views. One view's thumbnail-text is
+  // just "Title (Year)"; the other prefixes it with "NUM<br>". A regex that
+  // spans from one entry's <a href> to a LATER <div class="thumbnail-text">
+  // (instead of staying inside that entry's own <li>) can walk straight
+  // past a non-matching entry into the next list's differently-formatted
+  // text, pairing the wrong number with the wrong title and silently
+  // dropping the real movie (this is exactly what made "Bojovník"
+  // vanish from a real update).
+  function li(num, text) {
+    return '<li class="thumbnail"><a href="movies/' + num + '.html">' +
+      '<div class="shiny-container"><img src="covers/x.jpg"></div>' +
+      '<div class="thumbnail-text">' + text + '</div></a></li>';
+  }
+
+  it('pairs each number with its OWN title even when two list sections use different thumbnail-text formats', () => {
+    // Section 1: plain "Title (Year)", no leading number.
+    const section1 = [
+      li(1778, 'Špatný deň&nbsp;&nbsp;(2026)'),
+      li(1779, 'Bojovn&#237;k&nbsp;&nbsp;(2026)'),
+      li(1777, 'Clayface&nbsp;&nbsp;(2026)')
+    ].join('\n');
+    // Section 2: "NUM<br>Title (Year)".
+    const section2 = [
+      li(1779, '1779<br/>Bojovn&#237;k&nbsp;&nbsp;(2026)'),
+      li(1778, '1778<br/>Špatný deň&nbsp;&nbsp;(2026)'),
+      li(1777, '1777<br/>Clayface&nbsp;&nbsp;(2026)')
+    ].join('\n');
+    const html = section1 + section2;
+
+    const movies = parseEmdbIndexThumbnails(html);
+    const byNum = Object.fromEntries(movies.map(m => [m.num, m]));
+
+    expect(movies).toHaveLength(3);
+    expect(byNum[1779]).toMatchObject({ num: 1779, title: 'Bojovník', year: 2026 });
+    expect(byNum[1778]).toMatchObject({ num: 1778, title: 'Špatný deň', year: 2026 });
+    expect(byNum[1777]).toMatchObject({ num: 1777, title: 'Clayface', year: 2026 });
+  });
+
+  it('dedupes a movie that appears in both list sections, keeping the first pairing', () => {
+    const html = li(42, 'Alpha (2020)') + li(42, '42<br/>Alpha (2020)');
+    const movies = parseEmdbIndexThumbnails(html);
+    expect(movies).toHaveLength(1);
+    expect(movies[0]).toMatchObject({ num: 42, title: 'Alpha', year: 2020 });
+  });
+
+  it('handles the "NUM<br>Title" format on its own', () => {
+    const movies = parseEmdbIndexThumbnails(li(5, '5<br>Gamma (2019)'));
+    expect(movies).toEqual([expect.objectContaining({ num: 5, title: 'Gamma', year: 2019 })]);
+  });
+
+  it('decodes numeric HTML entities and &nbsp; in titles', () => {
+    const movies = parseEmdbIndexThumbnails(li(9, 'Ko&#353;e&#318;a&nbsp;&nbsp;(2021)'));
+    expect(movies[0].title).toBe('Košeľa');
+  });
+
+  it('falls back to the raw text as the title when no "(Year)" suffix is present', () => {
+    const movies = parseEmdbIndexThumbnails(li(3, 'No Year Here'));
+    expect(movies[0]).toMatchObject({ num: 3, title: 'No Year Here', year: null });
+  });
+
+  it('skips <li> blocks with no href or no thumbnail-text, without throwing', () => {
+    const broken = '<li class="thumbnail"><a href="movies/1.html"></a></li>';
+    expect(parseEmdbIndexThumbnails(broken)).toEqual([]);
+  });
+
+  it('returns an empty array for blank input', () => {
+    expect(parseEmdbIndexThumbnails('')).toEqual([]);
+    expect(parseEmdbIndexThumbnails(null)).toEqual([]);
   });
 });

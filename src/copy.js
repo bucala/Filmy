@@ -1,6 +1,6 @@
 import { S } from './state.js';
 import { esc } from './lib/text.js';
-import { copyItem, copyBusy, createCopyMeter, formatBytes, formatCopyTime } from './lib/copy.js';
+import { copyItem, copyBusy, createCopyMeter, formatBytes, formatCopyTime, buildMovieList, matchMovieList, MOVIE_LIST_TYPE } from './lib/copy.js';
 import { createWebCopier } from './lib/copy-web.js';
 
 S.copyMode = false;
@@ -107,7 +107,7 @@ S.toggleCopyMode = function toggleCopyMode(force) {
   document.getElementById('btnCopy').classList.toggle('on', next);
   S.applyFilters();
   render();
-  if (next) S.toast('Filmy označ tlačidlom na karte. Kliknutím na kartu otvoríš detail.');
+  if (next) S.toast('Filmy označ tlačidlom na karte. Potom kopíruj, alebo exportuj ako zoznam.');
 };
 
 function setText(id, text) {
@@ -198,6 +198,39 @@ async function pick(role) {
   finally { picking = false; render(); }
 }
 
+function exportList() {
+  if (!S.copySel.size) { S.toast('Najprv označ filmy, ktoré chceš dať do zoznamu.'); return; }
+  const name = (prompt('Názov zoznamu:', 'Zoznam filmov') || '').trim() || 'Zoznam filmov';
+  const movies = S.all.filter(movie => S.copySel.has(movie.id));
+  const list = buildMovieList(movies, name);
+  const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name.replace(/[\\/:*?"<>|]/g, '_') + '.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+  S.toast('Zoznam "' + name + '" exportovaný (' + movies.length + ' filmov).');
+}
+
+function importList(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    let list;
+    try { list = JSON.parse(e.target.result); } catch { S.toast('Neplatný súbor zoznamu.'); return; }
+    if (!list || list.type !== MOVIE_LIST_TYPE || !Array.isArray(list.movies)) {
+      S.toast('Toto nie je zoznam filmov vytvorený v Filmy.'); return;
+    }
+    const { ids, missing } = matchMovieList(list, S.all);
+    if (!S.copyMode) S.toggleCopyMode(true);
+    S.copySel = new Set(ids);
+    S.applyFilters(); render();
+    S.toast('Zoznam "' + (list.name || '') + '": ' + ids.length + ' nájdených' +
+      (missing.length ? ', ' + missing.length + ' nenájdených v knižnici' : '') + '.');
+  };
+  reader.readAsText(file);
+}
+
 async function start() {
   if (!adapter || copyBusy(snapshot.phase) || !S.copySel.size) return;
   setText('copyError', '');
@@ -219,6 +252,15 @@ document.addEventListener('DOMContentLoaded', () => {
     adapter.kind === 'android' ? 'Systémové priečinky zariadenia. Prenos prebieha len s otvorenou appkou, odchod do pozadia ho zastaví.' :
     'Natívny prenos zo zvoleného disku alebo priečinka. Appku nechaj spustenú.');
   document.getElementById('btnCopy').addEventListener('click', () => S.toggleCopyMode());
+  document.getElementById('btnCreateList').addEventListener('click', () => S.toggleCopyMode(true));
+  document.getElementById('copyDockExportList').addEventListener('click', exportList);
+  const importListInp = document.getElementById('copyImportListInp');
+  document.getElementById('copyImportList').addEventListener('click', () => importListInp.click());
+  importListInp.addEventListener('change', () => {
+    const file = importListInp.files[0];
+    importListInp.value = '';
+    if (file) importList(file);
+  });
   document.getElementById('copyDockOpen').addEventListener('click', S.openCopyPanel);
   document.getElementById('copyDockExit').addEventListener('click', () => {
     S.toggleCopyMode(false);
