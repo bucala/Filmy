@@ -198,3 +198,63 @@ export function parseCsfdPercent(value) {
   if (isNaN(n) || n < 0 || n > 100) return null;
   return n;
 }
+
+/** Minimal HTML-entity decode covering what EMDB's export emits: numeric
+    entities (&#NNN;) and the handful of named ones it actually uses. */
+function decodeEmdbEntities(s) {
+  return String(s || '')
+    .replace(/&#(\d+);/g, function (_, d) { return String.fromCodePoint(parseInt(d, 10)); })
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&');
+}
+
+/**
+ * Parse movie num/title/year skeletons out of an EMDB index.html's
+ * thumbnail lists. EMDB's export can include the SAME catalogue twice,
+ * across two differently-formatted list views — one plain "Title (Year)",
+ * the other "NUM<br>Title (Year)". Each <li class="thumbnail">...</li> is
+ * parsed as its own bounded block (not a single regex spanning from one
+ * <a href> to a LATER <div class="thumbnail-text">), so a movie whose own
+ * thumbnail-text doesn't match one format can never get its number paired
+ * with a different, later entry's title — the exact failure that silently
+ * dropped movies (e.g. "Bojovník") from "Aktualizovať z EMDB" updates: the
+ * old unbounded .*? kept expanding past a non-matching thumbnail-text into
+ * a later <li>, mispairing numbers and titles across entries.
+ * Returns movies in first-seen order, deduped by num (keeping whichever
+ * list section's pairing is encountered first).
+ */
+export function parseEmdbIndexThumbnails(indexHtml) {
+  var movies = [];
+  var seen = {};
+  var liRe = /<li class="thumbnail">([\s\S]*?)<\/li>/g;
+  var liMatch;
+  while ((liMatch = liRe.exec(String(indexHtml || ''))) !== null) {
+    var block = liMatch[1];
+    var hrefM = block.match(/<a href="movies\/(\d+)\.html">/);
+    if (!hrefM) continue;
+    var num = parseInt(hrefM[1], 10);
+    if (seen[num]) continue;
+    var textM = block.match(/<div class="thumbnail-text">\s*([\s\S]*?)\s*<\/div>/);
+    if (!textM) continue;
+    var raw = textM[1].trim().replace(/^\d+\s*<br\/?>\s*/i, '');
+    var titleYear = decodeEmdbEntities(raw).replace(/\u00a0/g, ' ').trim();
+    var ym = titleYear.match(/^(.+?)\s*\((\d{4})\)$/);
+    var mv = {
+      id: num, num: num,
+      title: ym ? ym[1].trim() : titleYear,
+      year: ym ? parseInt(ym[2], 10) : null,
+      director: '', genres: [], country: '', duration: '',
+      cast: '', description: '', poster_thumb: '',
+      rating: 0, tmdbId: null, moods: [],
+      _yt: null, _tmdbUrl: null, _imdbUrl: null,
+      _localPath: ''
+    };
+    movies.push(mv);
+    seen[num] = true;
+  }
+  return movies;
+}

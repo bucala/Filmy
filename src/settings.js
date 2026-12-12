@@ -1,7 +1,7 @@
 /* AUTO-SPLIT from app.js. Shared state/functions live on the S namespace. */
 import { S } from './state.js';
 import { esc, removeDiacritics, buildMovieFilename, levenshtein } from './lib/text.js';
-import { parseEMDB, parseEmdbCsv } from './lib/parse.js';
+import { parseEMDB, parseEmdbCsv, parseEmdbIndexThumbnails } from './lib/parse.js';
 import { createTmdbEntry, hasTmdbMovie } from './lib/library.js';
 
 S.fetchLiveData = function fetchLiveData(id){
@@ -1046,33 +1046,17 @@ S.parseEMDBZip = function parseEMDBZip(zipData, progressCb) {
       // Decode HTML entities helper
       var textarea = document.createElement('textarea');
       function decEnt(s) { textarea.innerHTML = s; return textarea.value; }
-      
-      // Parse all movies from "all-movies" section thumbnails
-      var movies = [];
-      var thumbRe = /<li class="thumbnail">\s*<a href="movies\/(\d+)\.html">.*?<div class="thumbnail-text">\s*(\d+)<br\/?>(.+?)\s*<\/div>/gs;
-      var match;
-      while ((match = thumbRe.exec(indexHtml)) !== null) {
-        var num = parseInt(match[1]);
-        var titleYear = decEnt(match[3]).replace(/\u00a0/g, ' ').trim();
-        var ym = titleYear.match(/^(.+?)\s*\((\d{4})\)$/);
-        movies.push({
-          id: num, num: num,
-          title: ym ? ym[1].trim() : titleYear,
-          year: ym ? parseInt(ym[2]) : null,
-          director: '', genres: [], country: '', duration: '',
-          cast: '', description: '', poster_thumb: '',
-          rating: 0, tmdbId: null, moods: [],
-          _yt: null, _tmdbUrl: null, _imdbUrl: null,
-          _localPath: ''
-        });
-      }
-      
-      progressCb(20, 'Nájdených ' + movies.length + ' filmov');
-      
-      // Build movie map by num for easy lookup
+
+      // Thumbnail-list parsing lives in lib/parse.js (pure, unit-tested) -
+      // see parseEmdbIndexThumbnails for why it's parsed per-<li> rather
+      // than with a single cross-list regex (the bug that silently dropped
+      // movies like "Bojovnik" from EMDB ZIP updates).
+      var movies = parseEmdbIndexThumbnails(indexHtml);
       var movieMap = {};
       movies.forEach(function(m) { movieMap[m.num] = m; });
-      
+
+      progressCb(20, 'Nájdených ' + movies.length + ' filmov');
+
       // Parse individual movie HTML files for detailed data
       var movieFiles = [];
       zip.forEach(function(path) {
