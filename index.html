@@ -172,9 +172,13 @@
 
 <section id="copyDock" class="copy-dock hidden" aria-label="Kopírovanie filmov">
   <div class="copy-dock-info"><strong id="copyDockTitle">0 vybraných filmov</strong><span id="copyDockText">Karty môžeš ďalej prezerať.</span><div class="copy-dock-track" aria-hidden="true"><div id="copyDockFill"></div></div></div>
-  <button id="copyDockExportList" class="copy-btn" type="button" title="Exportovať výber ako zoznam filmov">Vytvor zoznam</button>
   <button id="copyDockOpen" class="copy-btn primary" type="button">Kopírovanie</button>
   <button id="copyDockExit" class="copy-btn" type="button" aria-label="Ukončiť výber filmov" title="Ukončiť výber, prebiehajúci prenos sa nezastaví">✕</button>
+</section>
+<section id="listDock" class="copy-dock list-dock hidden" aria-label="Vytvorenie zoznamu filmov">
+  <div class="copy-dock-info"><strong id="listDockTitle">0 vybraných filmov</strong><span>Karty môžeš ďalej prezerať.</span></div>
+  <button id="listDockExport" class="copy-btn primary" type="button">Exportovať zoznam</button>
+  <button id="listDockExit" class="copy-btn" type="button" aria-label="Ukončiť výber filmov" title="Ukončiť výber">✕</button>
 </section>
 <div id="copyOv" class="m-ov hidden">
   <section id="copyPanel" class="copy-panel" role="dialog" aria-modal="true" aria-labelledby="copyTitle" aria-describedby="copyHelp">
@@ -231,6 +235,7 @@
     <button class="sett-tab" type="button" data-tab="playback">Prehrávanie</button>
     <button class="sett-tab" type="button" data-tab="tools">Nástroje</button>
     <button class="sett-tab" type="button" data-tab="admin">Admin</button>
+    <button class="sett-tab" type="button" data-tab="about">About</button>
   </div>
 
   <div class="sett-tab-panel active" data-panel="appearance">
@@ -608,6 +613,16 @@
     <!-- ─── Nástroje ─────────────────────────────────────────────── -->
     <div class="sett-sec"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Nástroje</div>
     <div class="sett-grp">
+    <div class="sett-row" id="listPromoTogWrap">
+      <span class="sett-lbl">Zobraziť návod k "Vytvor zoznam" (web)</span>
+      <label class="switch">
+        <input type="checkbox" id="listPromoTog" aria-label="Zobraziť návod k funkcii Vytvor zoznam">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="sett-btn-hint">Krátke uvítacie okno pri načítaní appky, len vo webovom prehliadači.</div>
+    </div>
+    <div class="sett-grp">
     <button class="sett-btn secondary" id="settBtnAdmin">
       <span class="sett-btn-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
       <span class="sett-btn-label">Pridať film cez TMDB</span>
@@ -723,6 +738,15 @@
     <div class="sett-btn-hint">Vymaže všetky dáta. Zostane prázdna aplikácia.</div>
     </div>
 
+  </div>
+
+  <div class="sett-tab-panel" data-panel="about">
+    <!-- ─── About ────────────────────────────────────────────────── -->
+    <div class="sett-sec"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Marcelova Filmová Databáza</div>
+    <div class="sett-grp">
+    <div class="sett-btn-hint">Posledné zmeny v aplikácii (z CHANGELOG.md).</div>
+    <div id="aboutBody" class="about-chlog" style="margin-top:8px"></div>
+    </div>
   </div>
   <div style="height:8px"></div>
 </div>

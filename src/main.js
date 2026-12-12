@@ -10,6 +10,7 @@ import './settings.js';
 import './settings-transfer.js';
 import './tv.js';
 import './copy.js';
+import './list.js';
 import { esc, levenshtein } from './lib/text.js';
 import { parseCsfdPercent, parseCsvLine } from './lib/parse.js';
 import { createDebouncedTask } from './lib/browse.js';
@@ -976,6 +977,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 S.toggleBulkMode = function toggleBulkMode() {
   if (!S.bulkMode && S.copyMode) S.toggleCopyMode(false);
+  if (!S.bulkMode && S.listMode) S.toggleListMode(false);
   S.bulkMode = !S.bulkMode;
   S.bulkSel.clear();
   var ml = document.getElementById('mlist');

@@ -2,6 +2,7 @@
 import { S } from './state.js';
 import { esc, removeDiacritics, buildMovieFilename, levenshtein } from './lib/text.js';
 import { parseEMDB, parseEmdbCsv, parseEmdbIndexThumbnails } from './lib/parse.js';
+import { parseChangelogSections, changelogBodyToHtml } from './lib/changelog.js';
 import { createTmdbEntry, hasTmdbMovie } from './lib/library.js';
 
 S.fetchLiveData = function fetchLiveData(id){
@@ -348,6 +349,8 @@ S.openSett = function openSett(){
   }
   // Sync autoPullTog
   const _apt=document.getElementById("autoPullTog"); if(_apt)_apt.checked=S.autoPull;
+  // Sync list-promo toggle (Nástroje)
+  const _lpt=document.getElementById("listPromoTog"); if(_lpt)_lpt.checked=!S.listPromoDismissed;
   // Sync rating source toggle
   document.querySelectorAll('#ratingSrcToggle .ttab').forEach(function(b){
     b.className=(b.dataset.src===S.ratingSource)?'ttab on':'ttab';
@@ -461,6 +464,30 @@ S.activateSettingsTab = function activateSettingsTab(tabKey){
   });
   document.querySelectorAll(".sett-tab-panel").forEach(function(panel){
     panel.classList.toggle("active",panel.dataset.panel===key);
+  });
+  if(key==="about") S.loadAbout();
+};
+
+S.loadAbout = function loadAbout(){
+  var box=document.getElementById("aboutBody");
+  if(!box||box.dataset.loaded==="1") return;
+  box.textContent="Nacitavam changelog...";
+  fetch("CHANGELOG.md").then(function(r){
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.text();
+  }).then(function(md){
+    var sections=parseChangelogSections(md,5);
+    if(!sections.length){ box.textContent="Changelog je prazdny."; return; }
+    box.innerHTML=sections.map(function(s,i){
+      var label=(s.version==="Unreleased"?"Pripravovane":"v"+s.version)+(s.date?" — "+esc(s.date):"");
+      return '<details class="about-chlog-entry"'+(i===0?" open":"")+'>'+
+        '<summary>'+label+'</summary>'+
+        '<div class="about-chlog-body">'+changelogBodyToHtml(s.body,esc)+'</div>'+
+        '</details>';
+    }).join("");
+    box.dataset.loaded="1";
+  }).catch(function(){
+    box.textContent="Changelog sa nepodarilo nacitat.";
   });
 };
 
