@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-12T09:36:26.868Z",
+  "updated": "2026-12-12T09:39:36.706Z",
   "movies": [
     {
       "id": 1,
@@ -48250,25 +48250,47 @@
       "year": 2026,
       "director": "James Watkins",
       "genres": [
-        "Horror",
+        "Horor",
         "Thriller",
-        "Science Fiction"
+        "Scifi"
       ],
-      "country": "US",
-      "duration": "109 min",
-      "cast": "Tom Rhys Harries, Naomi Ackie, Eddie Marsan, Max Minghella, David Dencik, Francesca Corney, Ruby Sear, Wil Coban, Joshua James, Jake Curran",
+      "country": "United States",
+      "duration": "108 min",
+      "cast": "Tom Rhys Harries, Naomi Ackie, Eddie Marsan, Max Minghella, David Dencik",
       "description": "Příběh sleduje strhující pád talentovaného herce, jehož hvězda v Hollywoodu prudce stoupá. Když však jeho kariéru i osobní život začnou rozkládat posedlost, manipulace a nebezpečný vědecký experiment slibující dokonalou proměnu, stává se z něj něco mnohem děsivějšího než jen zlomený muž. Ztráta identity, hranice mezi láskou a posedlostí a ničivá cena ambicí se v tomto příběhu prolínají do mrazivé spirály, na jejímž konci čeká zrození monstra – bytosti bez pevné podoby, ale s nezastavitelnou touh",
       "poster_thumb": "https://image.tmdb.org/t/p/w185/9l1NuFjel2j89hiuiJbsxfblqjy.jpg",
       "rating": 0,
       "tmdbId": 1400940,
       "moods": [],
-      "_yt": "f7jlCqdtwdM",
+      "_yt": "Y8bgrt2FoWI",
       "_tmdbUrl": "https://www.themoviedb.org/movie/1400940",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2026 - Clayface.mkv",
       "_rtScore": 77,
       "_csfdUrl": "https://www.csfd.cz/film/1609802-clayface/prehled/",
       "_pctCsfd": 78
+    },
+    {
+      "id": 1778,
+      "num": 1778,
+      "title": "Špatný den",
+      "year": 2026,
+      "director": "Jake Szymanski",
+      "genres": [
+        "Komédia"
+      ],
+      "country": "United States",
+      "duration": "102 min",
+      "cast": "Cameron Diaz, Ed O'Neill, John Higgins, Jessica Belkin, Rhenzy Feliz",
+      "description": "Svobodná matka Joy prožívá jeden z nejhorších a nejšílenějších dnů svého života. I tak se ale snaží dodržet malý slib, který dala dceři. Komedie s Cameron Diaz.",
+      "poster_thumb": "https://image.tmdb.org/t/p/w300/3fyvYNmYKlMBscYnmlMJ5BaXyAQ.jpg",
+      "rating": 0,
+      "tmdbId": 1515392,
+      "moods": [],
+      "_yt": "zHSYXDLH4io",
+      "_tmdbUrl": "https://www.themoviedb.org/movie/1515392",
+      "_imdbUrl": null,
+      "_localPath": "W:\\Movies\\2026 - Spatny den.mkv"
     }
   ],
   "favourites": [],
