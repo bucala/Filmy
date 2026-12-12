@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-12T09:45:16.356Z",
+  "updated": "2026-12-12T13:13:24.485Z",
   "movies": [
     {
       "id": 1,
@@ -48293,6 +48293,30 @@
       "_localPath": "W:\\Movies\\2026 - Spatny den.mkv",
       "_csfdUrl": "https://www.csfd.cz/film/1893508-spatny-den/prehled/",
       "_pctCsfd": 53
+    },
+    {
+      "id": 1779,
+      "num": 1779,
+      "title": "Bojovník",
+      "year": 2026,
+      "director": "Vojtěch Frič, Tomáš Dianiška",
+      "genres": [
+        "Akčný",
+        "Dráma"
+      ],
+      "country": "Czech Republic",
+      "duration": "123 min",
+      "cast": "Milan Ondrík, Ján Jackuliak, Martin Finger, Adam Vacula, Ema Klangová Businská",
+      "description": "Bývalý olympijský medailista v boxu Pavel „Hoff\" Hoffmeister se po letech nechá přemluvit k návratu ke sportu a zamíří do MMA. Čeká ho zápas se starým rivalem Bélou Kardosem přezdívaným Maďarský tank, i boj o šanci napravit pošramocený vztah s dcerou.",
+      "poster_thumb": "",
+      "rating": 0,
+      "tmdbId": 1510556,
+      "moods": [],
+      "_yt": "j8h34cH_xF4",
+      "_tmdbUrl": "https://www.themoviedb.org/movie/1510556",
+      "_imdbUrl": null,
+      "_localPath": "W:\\Movies\\2026 - Bojovnik.mkv",
+      "_rtScore": 42
     }
   ],
   "favourites": [],
