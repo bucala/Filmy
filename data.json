@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-12T09:39:43.569Z",
+  "updated": "2026-12-12T09:45:16.356Z",
   "movies": [
     {
       "id": 1,
@@ -48290,7 +48290,9 @@
       "_yt": "zHSYXDLH4io",
       "_tmdbUrl": "https://www.themoviedb.org/movie/1515392",
       "_imdbUrl": null,
-      "_localPath": "W:\\Movies\\2026 - Spatny den.mkv"
+      "_localPath": "W:\\Movies\\2026 - Spatny den.mkv",
+      "_csfdUrl": "https://www.csfd.cz/film/1893508-spatny-den/prehled/",
+      "_pctCsfd": 53
     }
   ],
   "favourites": [],
