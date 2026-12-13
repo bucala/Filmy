@@ -201,14 +201,17 @@ bez prenosu súborov, nezávislá od Kopírovania.
    Filmy označ samostatným tlačidlom v rohu karty; kliknutím na jej zvyšok
    naďalej otvoríš detail. Výber zostane zachovaný pri hľadaní, filtrovaní aj
    prepnutí zoznam/grid/posterwall.
-2. V spodnej lište stlač **Exportovať zoznam**, zadaj názov a stiahne sa malý
-   JSON súbor (`type`, `name`, dátum exportu a pre každý film iba číslo, názov
-   a rok — nie celý záznam).
+2. V spodnej lište stlač **Exportovať zoznam** — otvorí sa náhľad s vybranými
+   filmami pred uložením. Jednotlivé filmy môžeš odstrániť (✕) alebo cez
+   vyhľadávacie pole pridať ďalšie, zmeny sa hneď prejavia aj na kartách
+   v knižnici. Zadaj názov zoznamu a potvrď tlačidlom **Exportovať zoznam**
+   v okne — stiahne sa malý JSON súbor (`type`, `name`, dátum exportu a pre
+   každý film iba číslo, názov a rok — nie celý záznam).
 3. Súbor neskôr naimportuj v okne **Kopírovania** (pozri nižšie) a rovnaký výber
    sa okamžite obnoví na kopírovanie.
 
 Vo webovej verzii (nie v Android/Electron/TV appke) sa pri prvom načítaní appky
-na 2 sekundy zobrazí krátke upozornenie na túto funkciu. Je zapnuté predvolene;
+na 3 sekundy zobrazí krátke upozornenie na túto funkciu. Je zapnuté predvolene;
 zatvorí sa sám, krížikom, alebo zaškrtnutím **Už nezobrazovať**. V
 **Nastavenia → Nástroje** je rovnaký prepínač na jeho opätovné zapnutie alebo
 vypnutie.
@@ -225,6 +228,10 @@ vypnutie.
 2. V spodnej lište otvor panel a vyber **zdrojový aj cieľový priečinok na
    tomto zariadení**, napríklad disk alebo USB. Windows cesta uložená pri filme
    nie je automatickým oprávnením na prístup k súboru na inom zariadení.
+   Tlačidlom **Názvy a cesty** kedykoľvek zobrazíš podokno so zoznamom práve
+   vybraných filmov a ich lokálnej cesty (alebo predvoleného názvu súboru, ak
+   cesta nie je nastavená) — funguje rovnako po ručnom výbere aj po importe
+   zoznamu.
 3. Stlač **Kopírovať vybrané**. Modul hľadá presný názov súboru a známe
    relatívne časti jeho uloženej cesty v zvolenom zdroji. Bez lokálnej cesty
    používa existujúci názov `rok - názov bez diakritiky.mkv`. Zdroj zvoľ tak,

@@ -28,18 +28,7 @@ S.listSelectionHTML = function listSelectionHTML(movie) {
 
 S.toggleListCard = function toggleListCard(card) {
   const id = Number(card.dataset.id);
-  if (S.listSel.has(id)) S.listSel.delete(id); else S.listSel.add(id);
-  card.classList.toggle('list-sel', S.listSel.has(id));
-  const button = card.querySelector('.list-select');
-  if (button) {
-    const movie = S.all.find(movie => movie.id === id) || {};
-    const selected = S.listSel.has(id);
-    button.classList.toggle('selected', selected);
-    button.setAttribute('aria-pressed', String(selected));
-    button.setAttribute('aria-label', selectionLabel(movie, selected));
-    button.innerHTML = selectionIcon(selected);
-  }
-  renderDock();
+  setListSelected(id, !S.listSel.has(id));
 };
 
 function renderDock() {
@@ -63,9 +52,59 @@ S.toggleListMode = function toggleListMode(force) {
   if (next) S.toast('Filmy označ tlačidlom na karte, potom exportuj zoznam.');
 };
 
-function exportList() {
+function setListSelected(id, selected) {
+  if (selected) S.listSel.add(id); else S.listSel.delete(id);
+  const card = document.querySelector('#mlist [data-id="' + id + '"]');
+  if (card) {
+    card.classList.toggle('list-sel', selected);
+    const button = card.querySelector('.list-select');
+    if (button) {
+      const movie = S.all.find(movie => movie.id === id) || {};
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+      button.setAttribute('aria-label', selectionLabel(movie, selected));
+      button.innerHTML = selectionIcon(selected);
+    }
+  }
+  renderDock();
+}
+
+function renderReviewItems() {
+  const movies = S.all.filter(movie => S.listSel.has(movie.id));
+  const box = document.getElementById('listReviewItems');
+  document.getElementById('listReviewCount').textContent = movies.length + ' filmov';
+  box.innerHTML = movies.length ? movies.map(movie =>
+    `<li data-id="${movie.id}"><span>${esc(movie.title || '')}${movie.year ? ' (' + esc(movie.year) + ')' : ''}</span><button class="list-review-rm" type="button" aria-label="${esc('Odstrániť: ' + (movie.title || ''))}">✕</button></li>`
+  ).join('') : '<li class="copy-preview-empty">Zoznam je prázdny — pridaj filmy nižšie.</li>';
+  document.getElementById('listReviewExport').disabled = !movies.length;
+}
+
+function renderReviewAddResults(query) {
+  const box = document.getElementById('listReviewAddResults');
+  const q = (query || '').trim().toLowerCase();
+  if (!q) { box.innerHTML = ''; return; }
+  const results = S.all.filter(movie => !S.listSel.has(movie.id) && String(movie.title || '').toLowerCase().includes(q)).slice(0, 8);
+  box.innerHTML = results.map(movie =>
+    `<li data-id="${movie.id}" tabindex="0" role="button">${esc(movie.title || '')}${movie.year ? ' (' + esc(movie.year) + ')' : ''}</li>`
+  ).join('');
+}
+
+function openListReview() {
   if (!S.listSel.size) { S.toast('Najprv označ filmy, ktoré chceš dať do zoznamu.'); return; }
-  const name = (prompt('Názov zoznamu:', 'Zoznam filmov') || '').trim() || 'Zoznam filmov';
+  document.getElementById('listReviewNameInp').value = 'Zoznam filmov';
+  document.getElementById('listReviewAddInp').value = '';
+  document.getElementById('listReviewAddResults').innerHTML = '';
+  renderReviewItems();
+  document.getElementById('listReviewOv').classList.remove('hidden');
+}
+
+function closeListReview() {
+  document.getElementById('listReviewOv').classList.add('hidden');
+}
+
+function confirmExportList() {
+  if (!S.listSel.size) { S.toast('Zoznam je prázdny.'); return; }
+  const name = (document.getElementById('listReviewNameInp').value || '').trim() || 'Zoznam filmov';
   const movies = S.all.filter(movie => S.listSel.has(movie.id));
   const list = buildMovieList(movies, name);
   const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -75,6 +114,7 @@ function exportList() {
   a.download = name.replace(/[\\/:*?"<>|]/g, '_') + '.json';
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+  closeListReview();
   S.toast('Zoznam "' + name + '" exportovaný (' + movies.length + ' filmov).');
 }
 
@@ -107,7 +147,7 @@ function showListPromo() {
   box.querySelector('#listPromoChk').addEventListener('change', e => {
     if (e.target.checked) S.setListPromoDismissed(true);
   });
-  setTimeout(dismiss, 2000);
+  setTimeout(dismiss, 3000);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -118,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const btn = document.getElementById('btnCreateList');
   if (btn) btn.addEventListener('click', () => S.toggleListMode());
   const dockExport = document.getElementById('listDockExport');
-  if (dockExport) dockExport.addEventListener('click', exportList);
+  if (dockExport) dockExport.addEventListener('click', openListReview);
   const dockExit = document.getElementById('listDockExit');
   if (dockExit) dockExit.addEventListener('click', () => S.toggleListMode(false));
   const promoTog = document.getElementById('listPromoTog');
@@ -126,5 +166,32 @@ document.addEventListener('DOMContentLoaded', () => {
     promoTog.checked = !S.listPromoDismissed;
     promoTog.addEventListener('change', e => S.setListPromoDismissed(!e.target.checked));
   }
+
+  document.getElementById('listReviewClose').addEventListener('click', closeListReview);
+  document.getElementById('listReviewOv').addEventListener('click', e => { if (e.target.id === 'listReviewOv') closeListReview(); });
+  document.getElementById('listReviewExport').addEventListener('click', confirmExportList);
+  document.getElementById('listReviewItems').addEventListener('click', e => {
+    const rm = e.target.closest('.list-review-rm');
+    if (!rm) return;
+    const li = rm.closest('[data-id]');
+    setListSelected(Number(li.dataset.id), false);
+    renderReviewItems();
+  });
+  const addInp = document.getElementById('listReviewAddInp');
+  addInp.addEventListener('input', () => renderReviewAddResults(addInp.value));
+  document.getElementById('listReviewAddResults').addEventListener('click', e => {
+    const li = e.target.closest('[data-id]');
+    if (!li) return;
+    setListSelected(Number(li.dataset.id), true);
+    addInp.value = '';
+    renderReviewAddResults('');
+    renderReviewItems();
+  });
+  document.addEventListener('keydown', e => {
+    const overlay = document.getElementById('listReviewOv');
+    if (overlay.classList.contains('hidden') || e.key !== 'Escape') return;
+    e.preventDefault(); e.stopImmediatePropagation(); closeListReview();
+  });
+
   renderDock();
 });

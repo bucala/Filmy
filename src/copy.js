@@ -1,5 +1,5 @@
 import { S } from './state.js';
-import { esc } from './lib/text.js';
+import { esc, buildMovieFilename } from './lib/text.js';
 import { copyItem, copyBusy, createCopyMeter, formatBytes, formatCopyTime, matchMovieList, MOVIE_LIST_TYPE } from './lib/copy.js';
 import { createWebCopier } from './lib/copy-web.js';
 
@@ -217,6 +217,18 @@ function importList(file) {
   reader.readAsText(file);
 }
 
+function openPreview() {
+  const movies = S.all.filter(movie => S.copySel.has(movie.id));
+  setText('copyPreviewCount', movies.length + ' vybraných filmov');
+  document.getElementById('copyPreviewList').innerHTML = movies.length ? movies.map(movie =>
+    `<li><span class="copy-preview-title">${esc(movie.title || '')}${movie.year ? ' (' + esc(movie.year) + ')' : ''}</span><span class="copy-preview-path">${esc(movie._localPath || buildMovieFilename(movie))}</span></li>`
+  ).join('') : '<li class="copy-preview-empty">Žiadne filmy nie sú vybrané.</li>';
+  document.getElementById('copyPreviewOv').classList.remove('hidden');
+}
+function closePreview() {
+  document.getElementById('copyPreviewOv').classList.add('hidden');
+}
+
 async function start() {
   if (!adapter || copyBusy(snapshot.phase) || !S.copySel.size) return;
   setText('copyError', '');
@@ -266,7 +278,15 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('copyClearSelection').addEventListener('click', () => {
     S.copySel.clear(); S.applyFilters(); render();
   });
+  document.getElementById('copyShowPreview').addEventListener('click', openPreview);
+  document.getElementById('copyPreviewClose').addEventListener('click', closePreview);
+  document.getElementById('copyPreviewOv').addEventListener('click', e => { if (e.target.id === 'copyPreviewOv') closePreview(); });
   document.addEventListener('keydown', e => {
+    const previewOv = document.getElementById('copyPreviewOv');
+    if (!previewOv.classList.contains('hidden')) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closePreview(); }
+      return;
+    }
     const overlay = document.getElementById('copyOv');
     if (overlay.classList.contains('hidden')) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); S.closeCopyPanel(); }

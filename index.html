@@ -186,7 +186,7 @@
     <div class="copy-body">
       <p id="copyHelp">Vyber zdrojový a cieľový priečinok na tomto zariadení. Hľadám presný názov a uloženú relatívnu cestu, nie podobný film. V cieli vytvorím nový priečinok Filmy-…; existujúce súbory neprepíšem.</p>
       <p id="copySupport" class="copy-support"></p>
-      <div class="copy-selection-actions"><button id="copySelectVisible" class="copy-btn" type="button">Vybrať zobrazené</button><button id="copyClearSelection" class="copy-btn" type="button">Zrušiť výber</button><button id="copyImportList" class="copy-btn" type="button">Importovať zoznam</button><input type="file" id="copyImportListInp" accept=".json,application/json" style="display:none"></div>
+      <div class="copy-selection-actions"><button id="copySelectVisible" class="copy-btn" type="button">Vybrať zobrazené</button><button id="copyClearSelection" class="copy-btn" type="button">Zrušiť výber</button><button id="copyImportList" class="copy-btn" type="button">Importovať zoznam</button><input type="file" id="copyImportListInp" accept=".json,application/json" style="display:none"><button id="copyShowPreview" class="copy-btn" type="button" title="Zobraziť názvy a cesty vybraných filmov">Názvy a cesty</button></div>
       <div class="copy-roots">
         <div><span class="copy-label">1. Zdroj filmov</span><button id="copyPickSource" class="copy-btn" type="button">Vybrať zdroj</button><span id="copySourceName" class="copy-root-name">Žiadny priečinok</span></div>
         <div><span class="copy-label">2. Cieľ, disk alebo zložka</span><button id="copyPickDestination" class="copy-btn" type="button">Vybrať cieľ</button><span id="copyDestinationName" class="copy-root-name">Žiadny priečinok</span></div>
@@ -201,6 +201,30 @@
       <ul id="copyQueue" class="copy-queue" aria-label="Súbory vo fronte"></ul>
     </div>
     <footer class="copy-footer"><span>Panel môžeš zavrieť a prezerať ďalšie filmy.</span><button id="copyCancel" class="copy-btn hidden" type="button">Zastaviť prenos</button><button id="copyStart" class="copy-btn primary" type="button" disabled>Kopírovať vybrané</button></footer>
+  </section>
+</div>
+
+<div id="copyPreviewOv" class="m-ov sub-ov hidden">
+  <section class="copy-panel" role="dialog" aria-modal="true" aria-labelledby="copyPreviewTitle">
+    <header class="copy-header"><div><h2 id="copyPreviewTitle">Názvy a cesty</h2><p id="copyPreviewCount">0 vybraných filmov</p></div><button id="copyPreviewClose" class="copy-btn" type="button" aria-label="Zavrieť">✕</button></header>
+    <div class="copy-body">
+      <ul id="copyPreviewList" class="copy-preview-list" aria-label="Vybrané filmy s cestami"></ul>
+    </div>
+  </section>
+</div>
+
+<div id="listReviewOv" class="m-ov sub-ov hidden">
+  <section class="copy-panel" role="dialog" aria-modal="true" aria-labelledby="listReviewTitle">
+    <header class="copy-header"><div><h2 id="listReviewTitle">Zoznam pred exportom</h2><p id="listReviewCount">0 filmov</p></div><button id="listReviewClose" class="copy-btn" type="button" aria-label="Zavrieť">✕</button></header>
+    <div class="copy-body">
+      <label class="sett-lbl" for="listReviewNameInp" style="display:block;margin-bottom:6px">Názov zoznamu</label>
+      <input class="sett-key-inp" id="listReviewNameInp" type="text" autocomplete="off" style="width:100%;margin-bottom:14px">
+      <label class="sett-lbl" for="listReviewAddInp" style="display:block;margin-bottom:6px">Pridať film do zoznamu</label>
+      <input class="sett-key-inp" id="listReviewAddInp" type="text" placeholder="Hľadaj podľa názvu…" autocomplete="off" style="width:100%">
+      <ul id="listReviewAddResults" class="list-review-add-results" aria-label="Výsledky hľadania"></ul>
+      <ul id="listReviewItems" class="list-review-items" aria-label="Filmy v zozname"></ul>
+    </div>
+    <footer class="copy-footer"><span id="listReviewHint">Odstráň alebo pridaj filmy pred exportom.</span><button id="listReviewExport" class="copy-btn primary" type="button">Exportovať zoznam</button></footer>
   </section>
 </div>
 
