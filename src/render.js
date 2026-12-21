@@ -1,8 +1,10 @@
 /* AUTO-SPLIT from app.js. Shared state/functions live on the S namespace. */
 import { S } from './state.js';
-import { esc, tmdbSrcset, castPreview } from './lib/text.js';
+import { esc, tmdbSrcset, tmdbBackdropSrcset, castPreview } from './lib/text.js';
 import { createLibrarySearch, pageRange, needsMoreCards } from './lib/browse.js';
 import { trailerTarget } from './lib/trailer.js';
+import { movieCountries } from './lib/countries.js';
+import { barRows, ratingClass } from './lib/visual.js';
 
 const librarySearch=createLibrarySearch(movies=>{
   S.fuseInst=new Fuse(movies,S.FUSE_OPTS);
@@ -24,37 +26,8 @@ function prefersReducedMotion(){
 S.fpActiveCount = function fpActiveCount(){var n=0;if(S.fpState.yearFrom>0)n++;if(S.fpState.yearTo>0)n++;if(S.fpState.minRating>0)n++;if(S.fpState.minRatingCsfd>0)n++;if(S.fpState.country)n++;if(S.fpState.genres.length>0)n++;if(S.fpState.tag)n++;return n;};
 
 S.renderAll = function renderAll(){
-  S.buildChips();
   // Fuse index is rebuilt only when data changes.
   S.applyFilters();
-};
-
-S.buildChips = function buildChips(){
-  var gc={};
-  S.all.forEach(function(m){(m.genres||[]).forEach(function(g){gc[g]=(gc[g]||0)+1;});});
-  var sorted=Object.entries(gc).sort(function(a,b){return b[1]-a[1];});
-  var bar=document.getElementById("fbar");
-  if(!bar)return; // null-guard: fbar hidden in UI but must exist in DOM
-  bar.innerHTML="";
-  var ca=document.createElement("div");ca.className="chip"+((!S.genre&&!S.favMode)?" active":"");
-  ca.id="chipAll";ca.textContent="Vsetky";
-  ca.addEventListener("click",function(){S.setGenre("",ca);});bar.appendChild(ca);
-  sorted.forEach(function(e){
-    var g=e[0],cnt=e[1];var ch=document.createElement("div");
-    ch.className="chip"+(S.genre===g?" active":"");ch.textContent=g+" ("+cnt+")";
-    ch.addEventListener("click",function(){S.setGenre(g,ch);});bar.appendChild(ch);
-  });
-};
-
-S.setGenre = function setGenre(g,el){
-  S.genre=g;S.favMode=false;
-  // Sync fbar click → fpState: single-genre shortcut
-  S.fpState.genres = g ? [g] : [];
-  S.updateFpBadge();
-  S.updateFpPills();
-  document.getElementById("btnFav").className="hdr-act hdr-act-fav";
-  document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active");});
-  if(el)el.classList.add("active");S.applyFilters();
 };
 
 S.buildFuse = function buildFuse(){
@@ -69,7 +42,7 @@ S.buildFuse = function buildFuse(){
 S.buildHomeRow = function buildHomeRow(title,movies,rowId){
   const cards=movies.map(m=>{
     const poster=m.poster_thumb&&m.poster_thumb.length>10
-      ?`<img class="sim-poster" src="${esc(m.poster_thumb)}" srcset="${esc(tmdbSrcset(m.poster_thumb))}" sizes="76px" alt="" loading="lazy" decoding="async" width="76" height="114">`
+      ?`<img class="sim-poster" src="${esc(m.poster_thumb)}" srcset="${esc(tmdbSrcset(m.poster_thumb))}" sizes="96px" alt="" loading="lazy" decoding="async" width="96" height="144">`
       :'<div class="sim-poster-ph">🎬</div>';
     return `<div class="sim-card" data-id="${m.id}" tabindex="0" role="button" aria-label="${esc(m.title)}">${poster}<div class="sim-title">${esc(m.title)}</div></div>`;
   }).join("");
@@ -84,10 +57,10 @@ S.buildHomeRows = function buildHomeRows(){
   if(!el)return;
   const continuing=S.all.filter(m=>S.wl.has(m.id)&&!S.watched.has(m.id)).slice(0,12);
   let html="";
-  if(continuing.length)html+=S.buildHomeRow("POKRAČOVAŤ V SLEDOVANÍ",continuing,"homeContinueRow");
+  if(continuing.length)html+=S.buildHomeRow("Pokračovať v sledovaní",continuing,"homeContinueRow");
   if(S.prefs.showRecent){
     if(!recentMovies)recentMovies=S.all.slice().sort((a,b)=>(b.num||0)-(a.num||0)).slice(0,12);
-    if(recentMovies.length)html+=S.buildHomeRow("NAPOSLEDY PRIDANÉ",recentMovies,"homeRecentRow");
+    if(recentMovies.length)html+=S.buildHomeRow("Naposledy pridané",recentMovies,"homeRecentRow");
   }
   if(el._homeMarkup!==html){el.innerHTML=html;el._homeMarkup=html;}
   el.style.display=html?"block":"none";
@@ -124,7 +97,7 @@ S.applyFilters = function applyFilters(){
       if(m._pctCsfd==null||m._pctCsfd<S.fpState.minRatingCsfd)return false;
     }
     if(S.fpState.country){
-      if(!(m.country||"").toLowerCase().includes(S.fpState.country.toLowerCase()))return false;
+      if(!movieCountries(m).includes(S.fpState.country))return false;
     }
     if(S.fpState.tag){
       if(!(m._tags||[]).some(function(t){return t.toLowerCase().includes(S.fpState.tag.toLowerCase());}))return false;
@@ -272,11 +245,12 @@ S.renderList = function renderList(list){
   var focusedCard=focused&&focused.closest('#mlist [data-id]');
   var focusId=focusedCard&&focusedCard.dataset.id;
   var focusButton=focusedCard&&focused!==focusedCard?
-    (focused.matches('.cfav,.lfav')?'.cfav,.lfav':focused.matches('.copy-select')?'.copy-select':focused.matches('.cpost-play')?'.cpost-play':null):null;
+    (focused.matches('.cfav,.lfav')?'.cfav,.lfav':focused.matches('.copy-select')?'.copy-select':focused.matches('.list-select')?'.list-select':focused.matches('.cpost-play')?'.cpost-play':null):null;
   ml._list=list;
   S.curPage=0;
   ml.innerHTML="";
-  ml.scrollTop=0;
+  var scroller=document.getElementById("scrnBody");
+  if(scroller)scroller.scrollTop=0;
   if(!S.all.length){
     if(em)em.style.display="flex"; ml.style.display="none"; if(nr)nr.style.display="none";
     if(focusId)document.getElementById('btnAll').focus();
@@ -308,7 +282,7 @@ S.renderList = function renderList(list){
       if(card)S.openDet(parseInt(card.dataset.id,10));
     };
     ml.addEventListener("click",ml._delegated);
-    ml.addEventListener("scroll",S.queueMoreCards,{passive:true});
+    if(scroller)scroller.addEventListener("scroll",S.queueMoreCards,{passive:true});
   }
   S.appendCards(list,ml);
   if(focusId){
@@ -329,8 +303,9 @@ S.queueMoreCards = function queueMoreCards(){
   if(moreCardsFrame!==null)return;
   moreCardsFrame=requestAnimationFrame(function(){
     moreCardsFrame=null;
-    var ml=document.getElementById("mlist");
-    if(!ml||!ml._list||!needsMoreCards(ml.scrollTop,ml.clientHeight,ml.scrollHeight,ml._list.length-ml.children.length))return;
+    // Home rows and cards share one scroller, so the rows scroll away.
+    var ml=document.getElementById("mlist"),sc=document.getElementById("scrnBody");
+    if(!ml||!sc||!ml._list||!needsMoreCards(sc.scrollTop,sc.clientHeight,sc.scrollHeight,ml._list.length-ml.children.length))return;
     S.curPage++;
     S.appendCards(ml._list,ml);
     S.queueMoreCards();
@@ -340,7 +315,7 @@ S.queueMoreCards = function queueMoreCards(){
 S.pctBadge = function pctBadge(cached,m){
   var p=m?S.getMoviePct(m):(cached&&cached.pct!=null?cached.pct:null);
   if(p==null)return "";
-  var cls=p>=70?"pct-g":p>=50?"pct-a":"pct-b";
+  var cls=ratingClass(p);
   var lbl=S.RATING_LABELS[S.ratingSource]||'ČSFD';
   return '<div class="pct-badge '+cls+'"><div class="pct-badge-lbl">'+lbl+'</div><div class="pct-badge-val">'+p+'%</div></div>';
 };
@@ -371,7 +346,7 @@ S.cardHTML = function cardHTML(m){
     return `<div class="mcard${selected}" data-id="${m.id}" tabindex="0" role="button"${bulkPressed} draggable="${!S.bulkMode}" aria-label="${esc(m.title||'')} (${m.year||''})">${copySelect}${listSelect}${post}<div class="cbody"><div class="cmain"><div class="ctitle">${titleH}</div><div class="cmeta">${esc(ym)}</div>${m.director?`<div class="cdir">${dirH}</div>`:""}${castH}<div class="cgenres">${genres}</div></div><div class="cbot">${badge}${favBtn}</div></div></div>`;
   }
   const lfavBtn=`<button class="lfav" aria-label="${fav?'Odstrániť z obľúbených':'Pridať do obľúbených'}" aria-pressed="${fav}">${fav?S.STAR_ON:S.STAR_OFF}</button>`;
-  return `<div class="mcard lcard${m.director||cast?" has-people":""}${selected}" data-id="${m.id}" tabindex="0" role="button"${bulkPressed} draggable="${!S.bulkMode}" aria-label="${esc(m.title||'')} (${m.year||''})">${copySelect}${listSelect}<div class="lnum">${m.num}</div><div class="lbody"><div class="ltitle">${titleH}</div><div class="lmeta">${esc(ym)}</div>${m.director?`<div class="ldir">${dirH}</div>`:""}${cast?`<div class="lcast" title="${esc(cast)}">${esc(cast)}</div>`:""}</div><div class="lright">${genres}${badge}</div>${lfavBtn}</div>`;
+  return `<div class="mcard lcard${m.director||cast?" has-people":""}${selected}" data-id="${m.id}" tabindex="0" role="button"${bulkPressed} draggable="${!S.bulkMode}" aria-label="${esc(m.title||'')} (${m.year||''})">${copySelect}${listSelect}<div class="lnum">${m.num}</div>${m.poster_thumb&&m.poster_thumb.length>10?`<img class="lposter" src="${esc(m.poster_thumb)}" srcset="${esc(tmdbSrcset(m.poster_thumb))}" sizes="44px" alt="" loading="lazy" decoding="async" width="44" height="66">`:`<div class="lposter lposter-ph" aria-hidden="true">${S.FILM_ICO}</div>`}<div class="lbody"><div class="ltitle">${titleH}</div><div class="lmeta">${esc(ym)}</div>${m.director?`<div class="ldir">${dirH}</div>`:""}${cast?`<div class="lcast" title="${esc(cast)}">${esc(cast)}</div>`:""}</div><div class="lright">${genres}${badge}</div>${lfavBtn}</div>`;
 };
 
 S.togFav = function togFav(id,btn){
@@ -392,9 +367,37 @@ S.togWl = function togWl(id,btn){
   if(S.wlMode)S.applyFilters();
 };
 
-S.updWlBtn = function updWlBtn(btn,id){var w=S.wl.has(id);btn.innerHTML=(w?S.EYE_ON:S.EYE_OFF)+(w?' Odstrániť z Watchlist':' Watchlist');btn.className="btn-fav"+(w?" on":"");};
+S.updWlBtn = function updWlBtn(btn,id){var w=S.wl.has(id);btn.innerHTML=S.EYE_ON+'<span>Watchlist</span>';btn.setAttribute('aria-pressed',String(w));btn.className="btn-fav"+(w?" on":"");};
 
-S.updFavBtn = function updFavBtn(btn,id){var f=S.favs.has(id);btn.innerHTML=f?"&#11088; Odstranit":"&#9734; Oblubene";btn.className="btn-fav"+(f?" on":"");};
+S.updFavBtn = function updFavBtn(btn,id){var f=S.favs.has(id);btn.innerHTML=(f?S.STAR_ON:S.STAR_OFF)+'<span>Obľúbené</span>';btn.setAttribute('aria-pressed',String(f));btn.className="btn-fav"+(f?" on":"");};
+
+/* Every source the film has a rating for, the preferred one first. */
+S.ratingsHTML = function ratingsHTML(m,loading){
+  const live=S.liveCache[m.id];
+  const all={tmdb:live&&live.pct,imdb:m._pctImdb,csfd:m._pctCsfd};
+  const main=S.ratingSource;
+  const order=[main,...Object.keys(all).filter(k=>k!==main&&all[k]!=null)];
+  return order.map((k,i)=>{
+    const p=all[k],lbl=S.RATING_LABELS[k];
+    if(p==null)return `<div class="rating-pill rating-pill-na"><span>${lbl}</span><b>${loading&&k==='tmdb'?"…":"–"}</b></div>`;
+    return `<div class="rating-pill ${i?"rating-pill-alt":ratingClass(p)}"><span>${lbl}</span><b>${p}%</b></div>`;
+  }).join("");
+};
+
+/* One hero image: the backdrop, else the poster blurred to fill the area. */
+S.setDetailImages = function setDetailImages(poster,backdrop){
+  const cover=document.getElementById("detCover"),inset=document.getElementById("detInset"),img=document.getElementById("detInsetImg");
+  const src=backdrop||poster;
+  cover.style.display=src?"block":"none";
+  cover.classList.toggle("is-poster",!backdrop);
+  if(src){
+    cover.sizes="100vw";
+    cover.srcset=backdrop?tmdbBackdropSrcset(backdrop):"";
+    cover.src=src;
+  }
+  inset.style.display=poster?"block":"none";
+  if(poster){img.sizes="(max-width:700px) 104px, 190px";img.srcset=tmdbSrcset(poster);img.src=poster;}
+};
 
 S.openDet = function openDet(id){
   const m=S.all.find(x=>x.id===id); if(!m)return;
@@ -402,85 +405,57 @@ S.openDet = function openDet(id){
   S.curId=id;
   const cached=S.liveCache[id];
   document.getElementById("detTitle").textContent=m.title;
-  document.getElementById("detYr").textContent=[m.year||"",m.duration,m.country].filter(Boolean).join(" - ");
+  document.getElementById("detYr").textContent=[m.year||"",m.duration,movieCountries(m).join(", ")].filter(Boolean).join(" · ");
+  document.getElementById("detGenres").innerHTML=(m.genres||[]).map(g=>`<span class="dg-tag">${esc(g)}</span>`).join("");
   const hp=m.poster_thumb&&m.poster_thumb.length>10;
-  var backdropSrc=(cached&&cached.backdropUrl)||null;
-  var heroSrc=backdropSrc||m.poster_thumb;
-  ["detBlur","detCover"].forEach(eid=>{
-    const el=document.getElementById(eid);
-    if(!el)return;
-    el.style.display=hp?"block":"none"; if(hp)el.src=heroSrc;
-  });
-  if(backdropSrc){
-    var coverEl=document.getElementById("detCover");
-    if(coverEl){coverEl.src=backdropSrc;coverEl.style.display="block";}
-    var blurEl=document.getElementById("detBlur");
-    if(blurEl)blurEl.style.display="none";
-  }
-  const ins=document.getElementById("detInset"); ins.style.display=hp?"block":"none";
-  if(hp){
-    const insImg=document.getElementById("detInsetImg");
-    insImg.src=m.poster_thumb;
-    insImg.srcset=tmdbSrcset(m.poster_thumb);
-    insImg.sizes="100px";
-  }
-  document.getElementById("detBg").style.display=hp?"none":"block";
+  S.setDetailImages(hp?m.poster_thumb:"",(cached&&cached.backdropUrl)||"");
 
   const fav=S.favs.has(id);
-  const genres=(m.genres||[]).map(g=>`<span class="dg-tag">${esc(g)}</span>`).join("");
   const items=[];
   if(m.director)items.push(["Režíser",'<a class="det-person-link" data-person="'+esc(m.director)+'" tabindex="0" role="button">'+esc(m.director)+'</a>']);
-  items.push(["Rok",esc(String(m.year||"–"))],["Dĺžka",esc(String(m.duration||"–"))],["Krajina",esc(String(m.country||"–"))],["#",esc(String(m.num))]);
+  items.push(["Rok",esc(String(m.year||"–"))],["Dĺžka",esc(String(m.duration||"–"))],["Krajina",esc(movieCountries(m).join(", ")||"–")],["#",esc(String(m.num))]);
   const tmdbUrl=(cached&&cached.tmdbUrl)||`https://www.themoviedb.org/search?query=${encodeURIComponent(m.title)}`;
   const imdbUrl=(cached&&cached.imdbUrl)||null;
   const csfdUrl=m._csfdUrl||null;
 
-  // Rating pill
-  let ratingHtml;
-  var detPct=S.getMoviePct(m);
-  var detLbl=S.RATING_LABELS[S.ratingSource]||'ČSFD';
-  if(!cached&&S.ratingSource==='tmdb'){
-    ratingHtml=`<div class="rating-pill-na" id="ratingBox">${S.tmdbKey?"Načítavam…":"–"}</div>`;
-  } else if(detPct!=null){
-    const col=detPct>=70?"#00c853":detPct>=50?"#ffd600":"#e53935";
-    ratingHtml=`<div class="rating-pill"><div class="rating-pill-lbl">${detLbl}</div><div class="rating-pill-val" style="color:${col}">${detPct}%</div></div>`;
-  } else {
-    ratingHtml='<div class="rating-pill-na" id="ratingBox">N/A</div>';
-  }
-
+  const play='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="6,3 20,12 6,21"/></svg>';
   const html=
     `<div class="det-frow">
-      ${ratingHtml}
-      <button class="btn-fav${fav?" on":""}" id="dfavBtn" aria-label="Obľúbené"></button>
-      <button class="btn-wl${S.wl.has(id)?" on":""}" id="dwlBtn" aria-label="Watchlist"></button>
-      <button class="btn-watched${S.watched.has(id)?" on":""}" id="dwatchedBtn" aria-label="Videné"></button>
-      ${S.watchedDates[id]?`<span class="watched-date">Videné: ${S.watchedDates[id]}</span>`:""}
+      <div class="det-ratings" id="ratingBox">${S.ratingsHTML(m,!cached&&!!S.tmdbKey)}</div>
+      <div class="det-toggles">
+        <button class="btn-fav${fav?" on":""}" id="dfavBtn"></button>
+        <button class="btn-fav${S.wl.has(id)?" on":""}" id="dwlBtn"></button>
+        <button class="btn-fav${S.watched.has(id)?" on":""}" id="dwatchedBtn"></button>
+      </div>
+      ${S.watchedDates[id]?`<span class="watched-date">Videné ${esc(S.watchedDates[id])}</span>`:""}
     </div>
-    ${genres?`<div class="det-genres">${genres}</div>`:""}
-    <div class="sec">Prehrávanie</div>
     <div class="det-actions">
-      <button id="playMovieBtn" class="sett-btn primary"><span class="sett-btn-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></span><span class="sett-btn-label">Prehráť film</span></button>
-      <button class="btn-play-copy" id="btnPlayCopy" title="Kopírovať cestu k súboru"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopírovať cestu</button>
+      <button id="playMovieBtn" class="det-play" data-tv-focus>${play}<span class="sett-btn-label">Prehráť film</span></button>
+      <button class="det-btn" id="btnTr">${play}<span>Trailer</span></button>
+      <button class="det-btn" id="btnPlayCopy" title="Kopírovať cestu k súboru"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Kopírovať cestu</span></button>
     </div>
-    <div class="sec">Trailer &amp; Linky</div>
-    <div class="tr-row">
-      <button class="btn-trailer" id="btnTr"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="vertical-align:-1px;margin-right:3px"><polygon points="6,3 20,12 6,21"/></svg>YouTube Trailer</button>
-      <a class="btn-tmdb" id="btnTmdb" href="${esc(tmdbUrl)}" target="_blank" rel="noopener noreferrer">TMDB</a>
-      ${imdbUrl?`<a class="btn-imdb" id="btnImdb" href="${esc(imdbUrl)}" target="_blank" rel="noopener noreferrer">★ IMDB</a>`:
-               '<a class="btn-imdb" id="btnImdb" href="#" target="_blank" rel="noopener noreferrer" style="display:none">★ IMDB</a>'}
-      ${csfdUrl?`<a class="btn-csfd" id="btnCsfd" href="${esc(csfdUrl)}" target="_blank" rel="noopener noreferrer">ČSFD</a>`:
-               '<a class="btn-csfd" id="btnCsfd" href="#" target="_blank" rel="noopener noreferrer" style="display:none">ČSFD</a>'}
-      <a class="btn-jw" href="https://www.justwatch.com/sk/vyh%C4%BEad%C3%A1va%C5%A5?q=${encodeURIComponent(m.title)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg> Kde pozerať</a>
-      <button class="btn-match" id="btnMatch" title="Ručné TMDB párovanie">&#x2699; Párovanie</button>
-    </div>
-    ${m.description&&m.description.trim()?`<div class="sec">Popis</div><div class="det-desc">${esc(m.description)}</div>`:""}
-    <div class="sec">Detaily</div>
-    <div class="det-grid">${items.map(it=>`<div class="det-item"><div class="det-item-l">${it[0]}</div><div class="det-item-v">${it[1]}</div></div>`).join("")}</div>
-    ${m.cast&&m.cast.trim()?`<div class="sec">Obsadenie</div><div class="det-cast">${m.cast.split(',').map(function(a){var n=a.trim();return n?'<a class="det-person-link" data-person="'+esc(n)+'" tabindex="0" role="button">'+esc(n)+'</a>':'';}).filter(Boolean).join(', ')}</div>`:""}
-    <div class="sec">Tagy</div>
-    <div class="det-tags" id="detTags">
-      ${(m._tags||[]).map(function(t){return '<span class="det-tag">'+esc(t)+'<button class="det-tag-x" data-tag="'+esc(t)+'">&times;</button></span>';}).join('')}
-      <span class="det-tag-add" id="detTagAdd" tabindex="0" role="button">+ pridať</span>
+    <div class="det-cols">
+      <div class="det-main">
+        ${m.description&&m.description.trim()?`<div class="sec">Popis</div><div class="det-desc">${esc(m.description)}</div>`:""}
+        ${m.cast&&m.cast.trim()?`<div class="sec">Obsadenie</div><div class="det-cast">${m.cast.split(',').map(function(a){var n=a.trim();return n?'<a class="det-person-link" data-person="'+esc(n)+'" tabindex="0" role="button">'+esc(n)+'</a>':'';}).filter(Boolean).join('')}</div>`:""}
+        <div class="sec">Tagy</div>
+        <div class="det-tags" id="detTags">
+          ${(m._tags||[]).map(function(t){return '<span class="det-tag">'+esc(t)+'<button class="det-tag-x" data-tag="'+esc(t)+'" aria-label="Odstrániť tag '+esc(t)+'">&times;</button></span>';}).join('')}
+          <span class="det-tag-add" id="detTagAdd" tabindex="0" role="button">+ pridať</span>
+        </div>
+      </div>
+      <div class="det-side">
+        <div class="sec">Detaily</div>
+        <dl class="det-grid">${items.map(it=>`<div class="det-item"><dt class="det-item-l">${it[0]}</dt><dd class="det-item-v">${it[1]}</dd></div>`).join("")}</dl>
+        <div class="sec">Odkazy</div>
+        <div class="tr-row">
+          <a class="det-link" id="btnTmdb" href="${esc(tmdbUrl)}" target="_blank" rel="noopener noreferrer">TMDB</a>
+          <a class="det-link" id="btnImdb" href="${esc(imdbUrl||'#')}" target="_blank" rel="noopener noreferrer"${imdbUrl?"":' style="display:none"'}>IMDb</a>
+          <a class="det-link" id="btnCsfd" href="${esc(csfdUrl||'#')}" target="_blank" rel="noopener noreferrer"${csfdUrl?"":' style="display:none"'}>ČSFD</a>
+          <a class="det-link" href="https://www.justwatch.com/sk/vyh%C4%BEad%C3%A1va%C5%A5?q=${encodeURIComponent(m.title)}" target="_blank" rel="noopener noreferrer">Kde pozerať</a>
+          <button class="det-link" id="btnMatch" title="Ručné TMDB párovanie">Párovanie</button>
+        </div>
+      </div>
     </div>
     ${S.buildSimilarHtml(m)}`;
 
@@ -538,7 +513,7 @@ S.openDet = function openDet(id){
     // content in place, no re-entrance animation.
     detEl.classList.remove("hidden");
   }
-  document.getElementById("detBody").scrollTop=0;
+  detEl.scrollTop=0;
   if(!S._tvOn)document.getElementById("btnBack").focus({preventScroll:true});
   if(!cached)S.fetchLiveData(id);
 };
@@ -607,163 +582,70 @@ S.closeTr = function closeTr(){
   ov.style.display="";
 };
 
-S.destroyCharts = function destroyCharts() {
-  Object.keys(S.chartInstances).forEach(function(k) {
-    try { S.chartInstances[k].destroy(); } catch(e) {}
-  });
-  S.chartInstances = {};
-};
-
-S.buildChart = function buildChart(id, config) {
-  var canvas = document.getElementById(id);
-  if (!canvas) return;
-  S.destroySingleChart(id);
-  S.chartInstances[id] = new Chart(canvas.getContext('2d'), config);
-};
-
-S.destroySingleChart = function destroySingleChart(id) {
-  if (S.chartInstances[id]) { try { S.chartInstances[id].destroy(); } catch(e) {} delete S.chartInstances[id]; }
+const STAT_ICONS={
+  film:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 3v18M16 3v18M3 8h5M3 16h5M16 8h5M16 16h5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M21 15l-5-5L5 21"/>',
+  star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  check:'<path d="M20 6L9 17l-5-5"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>'
 };
 
 S.sc = function sc(icon,label,value,sub){
-  return `<div class="scard"><div class="sic">${icon}</div><div><div class="slbl">${label}</div><div class="sval">${value}</div>${sub?`<div class="ssub">${sub}</div>`:""}</div></div>`;
+  return `<div class="scard"><div class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${STAT_ICONS[icon]}</svg></div><div class="slbl">${label}</div><div class="sval">${value}</div>${sub?`<div class="ssub">${sub}</div>`:""}</div>`;
+};
+
+/* Plain HTML bars: they follow the active skin, work offline and need no
+   chart library. The value is always printed next to its bar. */
+S.barChart = function barChart(title,entries,columns){
+  if(!entries.length)return "";
+  const rows=barRows(entries).map(r=>`<li style="--v:${r.pct/100}"><span class="bar-l">${esc(r.label)}</span><span class="bar-t" aria-hidden="true"><i></i></span><span class="bar-v">${r.value}</span></li>`).join("");
+  return `<section class="chart-card${columns?" chart-wide":""}"><h3 class="chart-title">${title}</h3><ul class="bars${columns?" bars-col":""}">${rows}</ul></section>`;
 };
 
 S.showStats = function showStats(){
   if(!S.all.length){S.toast('Žiadne filmy');return;}
-  S.destroyCharts();
+  const count=values=>{const c={};values.forEach(v=>{if(v)c[v]=(c[v]||0)+1;});return Object.entries(c);};
+  const top=(entries,n)=>entries.sort((a,b)=>b[1]-a[1]).slice(0,n);
 
-  const withYear=S.all.filter(m=>m.year>0);
-  const years=withYear.map(m=>m.year);
+  const years=S.all.filter(m=>m.year>0).map(m=>m.year);
   const minYear=years.length?Math.min(...years):"–";
   const maxYear=years.length?Math.max(...years):"–";
 
-  // Genre counts (top 10)
-  const genreCounts={};
-  S.all.forEach(m=>(m.genres||[]).forEach(g=>{genreCounts[g]=(genreCounts[g]||0)+1;}));
-  const topGenres=Object.entries(genreCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
-
-  // Decade counts
-  const decadeCounts={};
-  withYear.forEach(m=>{const d=Math.floor(m.year/10)*10;decadeCounts[d]=(decadeCounts[d]||0)+1;});
-  const decades=Object.entries(decadeCounts).sort((a,b)=>a[0]-b[0]);
-
-  // Watch time estimate
-  const totalWithDur=S.all.filter(m=>m.duration);
-  const totalMins=totalWithDur.reduce((acc,m)=>acc+(parseInt((m.duration||"").replace(/\D/g,""))||0),0)
-    +(S.all.length-totalWithDur.length)*105;
-  const hours=Math.round(totalMins/60);
-
-  const withLive=Object.keys(S.liveCache).length;
+  // Films without a stored duration count as 105 minutes.
+  const totalMins=S.all.reduce((acc,m)=>acc+(m.duration?(parseInt(m.duration.replace(/\D/g,""))||0):105),0);
   const withPoster=S.all.filter(m=>m.poster_thumb&&m.poster_thumb.length>10).length;
+  const ratings=S.all.map(S.getMoviePct).filter(p=>p!=null);
+  const avgRating=ratings.length?Math.round(ratings.reduce((a,p)=>a+p,0)/ratings.length):null;
 
-  // Average rating (uses selected source)
-  const ratedMovies=S.all.filter(function(m){return S.getMoviePct(m)!=null;});
-  const avgRating=ratedMovies.length?Math.round(ratedMovies.reduce(function(a,m){return a+S.getMoviePct(m);},0)/ratedMovies.length):null;
-  const rated=ratedMovies;
+  const genres=top(count(S.all.flatMap(m=>m.genres||[])),10);
+  const directors=top(count(S.all.flatMap(m=>(m.director||"").split(/,\s*/).map(d=>d.trim()))),10);
+  const decades=count(years.map(y=>Math.floor(y/10)*10+"s")).sort((a,b)=>parseInt(a[0])-parseInt(b[0]));
+  const months=count(Object.values(S.watchedDates).map(d=>d&&d.slice(0,7))).sort((a,b)=>a[0].localeCompare(b[0])).slice(-12);
 
-  // Top directors (top 8)
-  const dirCounts={};
-  S.all.forEach(m=>{if(m.director)(m.director).split(/,\s*/).forEach(d=>{d=d.trim();if(d)dirCounts[d]=(dirCounts[d]||0)+1;});});
-  const topDirs=Object.entries(dirCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
-
-  // Monthly watch activity (last 12 months)
-  const monthCounts={};
-  Object.values(S.watchedDates).forEach(d=>{if(d){var mo=d.slice(0,7);monthCounts[mo]=(monthCounts[mo]||0)+1;}});
-  const months=Object.entries(monthCounts).sort((a,b)=>a[0].localeCompare(b[0])).slice(-12);
-
-  const statHtml=
-    S.sc("🎬","FILMOV CELKOM",S.all.length,"")+
-    S.sc("🕐","HODÍN SLEDOVANIA",hours,"(odhad)")+
-    S.sc("🖼","S PLAGÁTOM",withPoster,"filmov")+
-    S.sc("📊","TMDB DÁTA",withLive,"filmov s hodnotením")+
-    (avgRating!=null?S.sc("⭐","PRIEMERNÉ HODNOTENIE",avgRating+'%',rated.length+' hodnotených'):"")+
-    S.sc("❤️","OBĽÚBENÉ",S.favs.size,"")+
-    S.sc("👁","WATCHLIST",S.wl.size,"")+
-    S.sc("✓","VIDENÉ",S.watched.size,"")+
-    S.sc("📅","ROKY",`${minYear}–${maxYear}`,"");
-
-  // Top directors HTML
-  let dirsHtml='';
-  if(topDirs.length){
-    dirsHtml='<div class="stat-section"><div class="stat-section-title">TOP REŽISÉRI</div><div class="stat-dir-list">';
-    topDirs.forEach(([name,cnt])=>{dirsHtml+=`<div class="stat-dir-item"><span class="stat-dir-name">${esc(name)}</span><span class="stat-dir-cnt">${cnt}</span></div>`;});
-    dirsHtml+='</div></div>';
-  }
-
-  let chartsHtml='<div class="stat-charts">';
-  if(topGenres.length)chartsHtml+='<div class="chart-card"><div class="chart-title">TOP ŽÁNRE</div><div class="chart-wrap"><canvas id="chartGenres"></canvas></div></div>';
-  if(decades.length)chartsHtml+='<div class="chart-card"><div class="chart-title">FILMY PODĽA DEKÁDY</div><div class="chart-wrap"><canvas id="chartDecades"></canvas></div></div>';
-  if(months.length>1)chartsHtml+='<div class="chart-card"><div class="chart-title">SLEDOVANÉ FILMY PODĽA MESIACA</div><div class="chart-wrap"><canvas id="chartMonthly"></canvas></div></div>';
-  chartsHtml+='</div>';
-
-  document.getElementById("statBody").innerHTML=statHtml+dirsHtml+chartsHtml;
+  document.getElementById("statBody").innerHTML=
+    '<div class="stat-tiles">'+
+    S.sc("film","Filmov celkom",S.all.length)+
+    S.sc("clock","Hodín sledovania",Math.round(totalMins/60),"odhad")+
+    (avgRating!=null?S.sc("star","Priemerné hodnotenie",avgRating+'%',ratings.length+' hodnotených'):"")+
+    S.sc("calendar","Roky",`${minYear}–${maxYear}`)+
+    S.sc("heart","Obľúbené",S.favs.size)+
+    S.sc("eye","Watchlist",S.wl.size)+
+    S.sc("check","Videné",S.watched.size)+
+    S.sc("image","S plagátom",withPoster,"TMDB dáta: "+Object.keys(S.liveCache).length)+
+    '</div><div class="stat-charts">'+
+    S.barChart("Filmy podľa dekády",decades,true)+
+    (months.length>1?S.barChart("Videné podľa mesiaca",months,true):"")+
+    S.barChart("Top žánre",genres)+
+    S.barChart("Top režiséri",directors)+
+    '</div>';
   document.getElementById("mainSc").classList.add("hidden");
   document.getElementById("statSc").classList.remove("hidden");
-
-  const PALETTE=["#d4a943","#f0c060","#4a9eff","#22cc88","#cc44aa","#ff6644","#9966ff","#44ccff","#ff4477","#88dd44"];
-
-  S.loadChartJs().then(function(){
-  if(topGenres.length){
-    S.buildChart("chartGenres",{
-      type:"doughnut",
-      data:{
-        labels:topGenres.map(e=>e[0]),
-        datasets:[{data:topGenres.map(e=>e[1]),backgroundColor:PALETTE,borderColor:"#0a0a0f",borderWidth:2}]
-      },
-      options:{
-        responsive:true,maintainAspectRatio:false,
-        plugins:{
-          legend:{position:"right",labels:{color:"#9090a8",font:{size:11},boxWidth:12,padding:8}},
-          tooltip:{callbacks:{label(ctx){
-            const total=ctx.dataset.data.reduce((a,b)=>a+b,0);
-            const pct=Math.round(ctx.parsed/total*100);
-            return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
-          }}}
-        }
-      }
-    });
-  }
-
-  if(decades.length){
-    S.buildChart("chartDecades",{
-      type:"bar",
-      data:{
-        labels:decades.map(e=>`${e[0]}s`),
-        datasets:[{label:"Počet filmov",data:decades.map(e=>e[1]),backgroundColor:"#d4a943cc",borderColor:"#d4a943",borderWidth:1,borderRadius:4}]
-      },
-      options:{
-        responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{display:false}},
-        scales:{
-          x:{ticks:{color:"#9090a8",font:{size:11}},grid:{color:"#2a2a3a"}},
-          y:{ticks:{color:"#9090a8",font:{size:11},stepSize:1},grid:{color:"#2a2a3a"},beginAtZero:true}
-        }
-      }
-    });
-  }
-  if(months.length>1){
-    S.buildChart("chartMonthly",{
-      type:"bar",
-      data:{
-        labels:months.map(e=>e[0]),
-        datasets:[{label:"Videné",data:months.map(e=>e[1]),backgroundColor:"#22cc88cc",borderColor:"#22cc88",borderWidth:1,borderRadius:4}]
-      },
-      options:{
-        responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{display:false}},
-        scales:{
-          x:{ticks:{color:"#9090a8",font:{size:10},maxRotation:45},grid:{color:"#2a2a3a"}},
-          y:{ticks:{color:"#9090a8",font:{size:11},stepSize:1},grid:{color:"#2a2a3a"},beginAtZero:true}
-        }
-      }
-    });
-  }
-  }).catch(function(e){S.toast("Chart.js: "+e.message);});
 };
 
 S.closeStat = function closeStat() {
-  S.destroyCharts();
   document.getElementById('statSc').classList.add('hidden');
   document.getElementById('mainSc').classList.remove('hidden');
 };
@@ -776,10 +658,7 @@ S.openFp = function openFp() {
   // ── Populate country dropdown ────────────────────────────────
   var countries = {};
   S.all.forEach(function(m) {
-    (m.country || '').split(/[,\/]/).forEach(function(c) {
-      var t = c.trim();
-      if (t) countries[t] = (countries[t] || 0) + 1;
-    });
+    movieCountries(m).forEach(function(c) { countries[c] = (countries[c] || 0) + 1; });
   });
   var cSorted = Object.entries(countries).sort(function(a,b) { return b[1]-a[1]; });
   var cSel = document.getElementById('fpCountry');
@@ -851,14 +730,6 @@ S.applyFp = function applyFp() {
   S.fpState.tag       = (document.getElementById('fpTag')||{}).value||'';
   // genres already updated live via chip clicks
 
-  // Sync fbar: if exactly one genre is selected in panel, reflect it in fbar
-  if (S.fpState.genres.length === 1) {
-    S.genre = S.fpState.genres[0];
-  } else {
-    S.genre = '';  // fbar shows "Všetky" when 0 or 2+ genres selected
-  }
-  S.buildChips();  // re-render fbar to show active state
-
   S.closeFp();
   S.updateFpBadge();
   S.updateFpPills();
@@ -867,7 +738,6 @@ S.applyFp = function applyFp() {
 
 S.resetFp = function resetFp() {
   S.fpState = { yearFrom:0, yearTo:0, minRating:0, minRatingCsfd:0, country:'', genres:[], tag:'' };
-  S.genre   = '';
   document.getElementById('fpYearFrom').value     = '';
   document.getElementById('fpYearTo').value       = '';
   document.getElementById('fpRatingSlider').value = 0;
@@ -877,7 +747,6 @@ S.resetFp = function resetFp() {
   document.getElementById('fpCountry').value      = '';
   var tagInp=document.getElementById('fpTag');if(tagInp)tagInp.value='';
   document.querySelectorAll('.fp-genre-chip').forEach(function(c) { c.classList.remove('on');c.setAttribute('aria-pressed','false'); });
-  S.buildChips();
   S.closeFp();
   S.updateFpBadge();
   S.updateFpPills();
@@ -941,9 +810,7 @@ S.updateFpPills = function updateFpPills() {
     pill('🎬 ' + g, function() {
       var i = S.fpState.genres.indexOf(g);
       if (i >= 0) S.fpState.genres.splice(i,1);
-      if (S.genre === g) S.genre = '';
-      S.buildChips();
-      S.updateFpBadge();
+          S.updateFpBadge();
       S.updateFpPills();
       S.applyFilters();
     });
@@ -967,7 +834,7 @@ S.initFp = function initFp() {
 };
 
 S.openRandomMovie = function openRandomMovie() {
-  if (!S.filt || !S.filt.length) { S.toast('Ziadne filmy na vyber.'); return; }
+  if (!S.filt || !S.filt.length) { S.toast('Žiadne filmy na výber.'); return; }
   var pick = S.filt[Math.floor(Math.random() * S.filt.length)];
   S.openDet(pick.id);
 };
@@ -992,7 +859,8 @@ S.togWatched = function togWatched(id, btn) {
 
 S.updWatchedBtn = function updWatchedBtn(btn, id) {
   var seen = S.watched.has(id);
-  btn.innerHTML = seen ? '✓ Videne' : '– Nevidene';
+  btn.innerHTML = S.CHECK_ICO + '<span>Videné</span>';
+  btn.setAttribute('aria-pressed', String(seen));
   btn.className = 'btn-fav' + (seen ? ' on' : '');
 };
 
@@ -1005,7 +873,7 @@ S.cycleWatchedMode = function cycleWatchedMode() {
   }
   var btn = document.getElementById('btnWatched');
   btn.className = 'hdr-act hdr-act-watch' + (S.watchedMode ? ' active' : '');
-  btn.title     = S.watchedMode ? 'Videne — klikni pre Vsetky' : 'Zobrazit videne filmy';
+  btn.title     = S.watchedMode ? 'Videné — klikni pre všetky' : 'Zobraziť videné filmy';
   S.applyFilters();
 };
 
@@ -1035,9 +903,9 @@ S.buildSimilarHtml = function buildSimilarHtml(movie){
   if(!similar.length)return "";
   const cards=similar.map(m=>{
     const poster=m.poster_thumb&&m.poster_thumb.length>10
-      ?`<img class="sim-poster" src="${esc(m.poster_thumb)}" srcset="${esc(tmdbSrcset(m.poster_thumb))}" sizes="76px" alt="" loading="lazy" decoding="async" width="76" height="114">`
+      ?`<img class="sim-poster" src="${esc(m.poster_thumb)}" srcset="${esc(tmdbSrcset(m.poster_thumb))}" sizes="96px" alt="" loading="lazy" decoding="async" width="96" height="144">`
       :'<div class="sim-poster-ph">🎬</div>';
     return `<div class="sim-card" data-sid="${m.id}" tabindex="0" role="button" aria-label="${esc(m.title)}">${poster}<div class="sim-title">${esc(m.title)}</div></div>`;
   }).join("");
-  return `<div class="sec">PODOBNÉ FILMY</div><div class="similar-row" id="simRow">${cards}</div>`;
+  return `<div class="sec">Podobné filmy</div><div class="similar-row" id="simRow">${cards}</div>`;
 };

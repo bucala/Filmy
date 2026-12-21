@@ -1,6 +1,7 @@
 /* AUTO-SPLIT from app.js. Shared state/functions live on the S namespace. */
 import { S } from './state.js';
 import { hexDim } from './lib/text.js';
+import { onAccent } from './lib/visual.js';
 
 S.loadPrefs = function loadPrefs(){
   try{var p=localStorage.getItem(S.PK);if(p)S.prefs=Object.assign(S.prefs,JSON.parse(p));}catch(e){}
@@ -34,8 +35,7 @@ S.applyAccentColor = function applyAccentColor(gold, gold2) {
   if (m) {
     var r = parseInt(m[1],16), g = parseInt(m[2],16), b = parseInt(m[3],16);
     root.setProperty('--gold-rgb', r + ',' + g + ',' + b);
-    var lum = (0.299*r + 0.587*g + 0.114*b) / 255;
-    root.setProperty('--on-primary', lum > 0.55 ? '#141114' : '#ffffff');
+    root.setProperty('--on-primary', onAccent(r, g, b));
   }
   try { localStorage.setItem(S.ACCENT_KEY, JSON.stringify({gold:gold,gold2:gold2})); } catch(e) {}
   document.querySelectorAll('.color-swatch').forEach(function(s) {
@@ -82,7 +82,7 @@ S.initColorPicker = function initColorPicker() {
 
 };
 
-S.keyStatus = function keyStatus(stId,key){var st=document.getElementById(stId);if(!st)return;st.textContent=key?"Kluc je ulozeny \u2713":"Kluc nie je nastaveny";st.className="sett-key-st "+(key?"ok":"err");};
+S.keyStatus = function keyStatus(stId,key){var st=document.getElementById(stId);if(!st)return;st.textContent=key?"Kľúč je uložený \u2713":"Kľúč nie je nastavený";st.className="sett-key-st "+(key?"ok":"err");};
 
 S.showMod = function showMod(t,s){document.getElementById("mTtl").textContent=t;document.getElementById("mSub").textContent=s;document.getElementById("mFill").style.width="0%";document.getElementById("mStat").textContent="0%";document.getElementById("mOv").classList.remove("hidden");};
 
@@ -105,6 +105,9 @@ S.applyTheme = function applyTheme(skinId) {
   }
   document.documentElement.setAttribute('data-skin',  resolved);
   document.documentElement.setAttribute('data-theme', resolved);
+  // Colour the browser/system bar like the app bar of the active skin.
+  var themeMeta=document.querySelector('meta[name="theme-color"]');
+  if(themeMeta)themeMeta.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--surface-1').trim());
   document.documentElement.removeAttribute('data-text');
   document.documentElement.removeAttribute('data-bg');
   try { localStorage.setItem(S.THEME_KEY, skinId); } catch(e) {}

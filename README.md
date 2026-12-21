@@ -103,7 +103,16 @@
 
 ### Štatistiky
 
-Interaktívne grafy (Chart.js): žánrové rozloženie · top režiséri · krajiny pôvodu · histogram hodnotení · rozloženie dĺžky filmov
+Dlaždice (počet filmov, hodiny, priemerné hodnotenie, roky, obľúbené, watchlist, videné) a stĺpcové grafy: dekády · videné podľa mesiaca · top žánre · top režiséri. Grafy sú v čistom HTML/CSS, bez externej knižnice, takže fungujú aj offline a preberajú farbu skinu.
+
+### Vzhľad podľa zariadenia
+
+| Zariadenie | Prispôsobenie |
+|------------|---------------|
+| **Počítač / web** | Bočná lišta, detail v dvoch stĺpcoch, filter ako bočný panel |
+| **Mobil / Android** | Spodná posuvná lišta s popiskami, detail na celú šírku |
+| **Windows aplikácia** | Rovnaké rozloženie, bez náročných efektov (kreslí bez grafickej karty) |
+| **TV** | Kompaktná lišta, výrazné označenie fokusu, bez náročných efektov |
 
 ### Prehrávanie filmov
 
@@ -433,7 +442,6 @@ Filmy/
 | **Vanilla JS** | Žiadny framework, natívne ES moduly a zdieľaný namespace `S` |
 | **Fuse.js** | Lenivo vytvorený fuzzy index a cache dopytov |
 | **Vitest / ESLint** | Unit testy čistých helperov a kontrola kódu |
-| **Chart.js** | Interaktívne grafy v štatistikách |
 | **PDF.js** | PDF import fallback |
 | **JSZip** | ZIP import (EMDB) |
 | **Service Worker** | Offline shell a Fuse.js, Network-First pre lokálne súbory, samostatná cache posterov |

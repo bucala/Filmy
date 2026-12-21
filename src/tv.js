@@ -168,6 +168,15 @@ function focusEl(el) {
   try { el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); } catch (e) {}
 }
 
+/* Opening a screen must not scroll away its header when the first stop is
+   already on screen. */
+function focusFirst(el) {
+  var r = el.getBoundingClientRect();
+  if (el.hasAttribute && el.hasAttribute('data-tv-focus') && r.top >= 0 && r.bottom <= window.innerHeight) {
+    el.focus({ preventScroll: true });
+  } else focusEl(el);
+}
+
 /* Segmented toggle rows (.sett-toggle) are a single unit for vertical nav —
    Up/Down should always land on the row's active member and never stop on a
    sibling tab, or a sibling could end up permanently unreachable depending on
@@ -303,7 +312,8 @@ function observeModals() {
         setTimeout(function (node) {
           if (!isOpen(node) || activeScope() !== node) return;
           var stops = visibleFocusable(node);
-          if (stops.length && stops.indexOf(document.activeElement) < 0) focusEl(stops[0]);
+          var first = stops.find(function (el) { return el.hasAttribute && el.hasAttribute('data-tv-focus'); }) || stops[0];
+          if (stops.length && stops.indexOf(document.activeElement) < 0) focusFirst(first);
         }.bind(null, el), 80);
       } else if (!open && el._tvOpen) {
         el._tvOpen = false;
@@ -335,7 +345,7 @@ function initialTarget(scope) {
 function applyTvMode() {
   if (S._tvOn) return;
   S._tvOn = true;
-  document.documentElement.classList.add('tv');
+  document.documentElement.classList.add('tv', 'low-fx');
   prepareInputs(document);
   setTimeout(function () {
     var f = initialTarget(activeScope());
