@@ -67,7 +67,7 @@ describe('protecting local changes during GitHub pull', () => {
 
   it('preserves local additions if the user cancels an explicit replacement', async () => {
     S.saveMovies();
-    vi.stubGlobal('confirm', vi.fn().mockReturnValue(false));
+    S.confirmDialog = vi.fn().mockResolvedValue(false);
     expect(await S.ghPull({ manual: true })).toBe(false);
     expect(S.ghFetchFile).not.toHaveBeenCalled();
     expect(S.getSyncRevision()).not.toBe('');
@@ -75,7 +75,7 @@ describe('protecting local changes during GitHub pull', () => {
 
   it('allows an explicitly confirmed remote replacement without permanently blocking read-only users', async () => {
     S.saveMovies();
-    vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
+    S.confirmDialog = vi.fn().mockResolvedValue(true);
     const response = remote();
     S.ghFetchFile.mockResolvedValueOnce(response[0]).mockResolvedValueOnce(response[1]);
     expect(await S.ghPull({ manual: true })).toBe(true);
@@ -111,12 +111,26 @@ describe('protecting local changes during GitHub pull', () => {
     expect(S.all).toHaveLength(2);
   });
 
+  it('keeps changes made while the replacement question was open', async () => {
+    S.saveMovies();
+    const answer = deferred();
+    S.confirmDialog = vi.fn().mockReturnValue(answer.promise);
+    const pull = S.ghPull({ manual: true });
+    S.all.push({ id: 2, num: 2, title: 'Added while asking' });
+    S.saveMovies();
+    answer.resolve(true);
+    expect(await pull).toBe(false);
+    expect(S.ghFetchFile).not.toHaveBeenCalled();
+    expect(S.all).toHaveLength(2);
+  });
+
   it('still protects changes made after an explicit replacement was confirmed', async () => {
     S.saveMovies();
-    vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
+    S.confirmDialog = vi.fn().mockResolvedValue(true);
     const download = deferred();
     S.ghFetchFile.mockReturnValueOnce(download.promise).mockResolvedValueOnce(remote()[1]);
     const pull = S.ghPull({ manual: true });
+    await vi.waitFor(() => expect(S.ghFetchFile).toHaveBeenCalled());
     S.all.push({ id: 2, num: 2, title: 'Added after confirmation' });
     S.saveMovies();
     download.resolve(remote()[0]);

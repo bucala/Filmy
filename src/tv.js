@@ -143,6 +143,8 @@ function visibleFocusable(scope) {
 
 /* Topmost open overlay, else the main screen. */
 function activeScope() {
+  var dialog = S.openDialog && S.openDialog();
+  if (dialog) return dialog;
   var copyOv = document.getElementById('copyOv');
   if (copyOv && !copyOv.classList.contains('hidden')) return copyOv;
   var tvAct = document.getElementById('tvActOv');
@@ -360,6 +362,8 @@ window.__enableTvMode = function () { applyTvMode(); };
    whether anything was closed, so native only exits when nothing is open. */
 window.__tvBack = function () {
   if (endInputEdit(true)) return true;
+  var dialog = S.openDialog && S.openDialog();
+  if (dialog) { dialog.close(); return true; }
   var copyOv = document.getElementById('copyOv');
   if (copyOv && !copyOv.classList.contains('hidden')) { S.closeCopyPanel(); return true; }
   var tvAct = document.getElementById('tvActOv');

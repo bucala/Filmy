@@ -1,15 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { countryFlag, countryName, movieCountries } from '../src/lib/countries.js';
+import { countryFlag, countryLabel, countryName, movieCountries } from '../src/lib/countries.js';
 import { barRows, needsLowFx, onAccent, ratingClass } from '../src/lib/visual.js';
 import { tmdbBackdropSrcset } from '../src/lib/text.js';
 
 describe('countries', () => {
   it('merges ISO codes and names from different sources', () => {
-    expect(countryName('US')).toBe('United States');
-    expect(countryName(' gb ')).toBe('United Kingdom');
-    expect(countryName('Czechia')).toBe('Czech Republic');
-    expect(movieCountries({ country: 'JP, US / United States' })).toEqual(['Japan', 'United States']);
+    expect(countryName('US')).toBe('Spojené štáty');
+    expect(countryName(' gb ')).toBe('Spojené kráľovstvo');
+    expect(countryName('Czechia')).toBe('Česko');
+    expect(movieCountries({ country: 'JP, US / United States' })).toEqual(['Japonsko', 'Spojené štáty']);
   });
   it('keeps unknown names and tolerates missing values', () => {
     expect(countryName('Atlantis')).toBe('Atlantis');
@@ -20,12 +20,14 @@ describe('countries', () => {
   it('builds a flag from either spelling', () => {
     expect(countryFlag('SK')).toBe('🇸🇰');
     expect(countryFlag('Slovakia')).toBe('🇸🇰');
+    expect(countryFlag('Slovensko')).toBe('🇸🇰');
+    expect(countryLabel('SK')).toBe('🇸🇰 Slovensko');
+    expect(countryFlag('Czechoslovakia')).toBe('🏳');
     expect(countryFlag('Atlantis')).toBe('🏳');
   });
   it('covers every country in the shipped library', () => {
     const { movies } = JSON.parse(readFileSync(new URL('../data.json', import.meta.url), 'utf8'));
-    const unknown = new Set(movies.flatMap(movieCountries).filter(name => countryFlag(name) === '🏳'));
-    expect([...unknown].filter(name => /^[A-Z]{2}$/.test(name))).toEqual([]);
+    expect(movies.flatMap(movieCountries).filter(name => countryFlag(name) === '🏳')).toEqual([]);
   });
 });
 

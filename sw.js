@@ -5,7 +5,7 @@
    - CDN libs (versioned) → Cache-First (immutable)
    ══════════════════════════════════════════════════════════════════ */
 
-const CACHE = "filmy-20261221-2200";
+const CACHE = "filmy-20261221-2330";
 
 /* Runtime cache for TMDB posters/backdrops — separate from CACHE so it
    survives shell version bumps (posters rarely change; losing them on every
@@ -30,11 +30,15 @@ const SHELL  = [
   "./",
   "./index.html",
   "./style.css",
+  "./fonts/roboto-latin-wght-normal.woff2",
+  "./fonts/roboto-latin-ext-wght-normal.woff2",
+  "./fonts/twemoji-flags.woff2",
   "./data.js",
   "./src/main.js",
   "./src/state.js",
   "./src/ui.js",
   "./src/storage.js",
+  "./src/dialog.js",
   "./src/render.js",
   "./src/players.js",
   "./src/sync.js",
@@ -58,6 +62,7 @@ const SHELL  = [
   "./src/lib/copy-web.js",
   "./src/lib/changelog.js",
   "./src/lib/countries.js",
+  "./src/lib/genres.js",
   "./src/lib/visual.js",
   "./portable-handler.js",
   "./CHANGELOG.md",
@@ -135,8 +140,7 @@ self.addEventListener("fetch", function(e){
   }
 
   /* CDN libs — Cache-First (versioned, immutable) */
-  if(url.includes("cdn.jsdelivr.net") || url.includes("cdnjs.cloudflare.com") ||
-     url.includes("fonts.googleapis.com") || url.includes("fonts.gstatic.com")){
+  if(url.includes("cdn.jsdelivr.net") || url.includes("cdnjs.cloudflare.com")){
     e.respondWith(
       caches.match(e.request).then(function(cached){
         if(cached) return cached;

@@ -3,7 +3,8 @@ import { S } from './state.js';
 import { esc, tmdbSrcset, tmdbBackdropSrcset, castPreview } from './lib/text.js';
 import { createLibrarySearch, pageRange, needsMoreCards } from './lib/browse.js';
 import { trailerTarget } from './lib/trailer.js';
-import { movieCountries } from './lib/countries.js';
+import { countryLabel, movieCountries } from './lib/countries.js';
+import { movieGenres } from './lib/genres.js';
 import { barRows, ratingClass } from './lib/visual.js';
 
 const librarySearch=createLibrarySearch(movies=>{
@@ -85,7 +86,7 @@ S.applyFilters = function applyFilters(){
     if(S.wlMode&&!S.wl.has(m.id))return false;
     if(S.watchedMode&&!S.watched.has(m.id))return false;
     if(S.fpState.genres.length>0){
-      if(!S.fpState.genres.some(g=>(m.genres||[]).includes(g)))return false;
+      if(!S.fpState.genres.some(g=>movieGenres(m).includes(g)))return false;
     }
     if(S.fpState.yearFrom>0&&(m.year||0)<S.fpState.yearFrom)return false;
     if(S.fpState.yearTo>0&&(m.year||0)>S.fpState.yearTo)return false;
@@ -326,7 +327,7 @@ S.cardHTML = function cardHTML(m){
   const copySelect=S.copySelectionHTML?S.copySelectionHTML(m):"";
   const listSelect=S.listSelectionHTML?S.listSelectionHTML(m):"";
   const bulkPressed=S.bulkMode?` aria-pressed="${S.bulkSel.has(m.id)}"`:"";
-  const genres=(m.genres||[]).slice(0,2).map(g=>`<span class="gtag">${esc(g)}</span>`).join("");
+  const genres=movieGenres(m).slice(0,2).map(g=>`<span class="gtag">${esc(g)}</span>`).join("");
   const ym=[m.year||"",m.duration].filter(Boolean).join(" · ");
   const badge=S.pctBadge(cached,m);
   const titleH=S.hlField(m,"title");
@@ -406,14 +407,14 @@ S.openDet = function openDet(id){
   const cached=S.liveCache[id];
   document.getElementById("detTitle").textContent=m.title;
   document.getElementById("detYr").textContent=[m.year||"",m.duration,movieCountries(m).join(", ")].filter(Boolean).join(" · ");
-  document.getElementById("detGenres").innerHTML=(m.genres||[]).map(g=>`<span class="dg-tag">${esc(g)}</span>`).join("");
+  document.getElementById("detGenres").innerHTML=movieGenres(m).map(g=>`<span class="dg-tag">${esc(g)}</span>`).join("");
   const hp=m.poster_thumb&&m.poster_thumb.length>10;
   S.setDetailImages(hp?m.poster_thumb:"",(cached&&cached.backdropUrl)||"");
 
   const fav=S.favs.has(id);
   const items=[];
   if(m.director)items.push(["Režíser",'<a class="det-person-link" data-person="'+esc(m.director)+'" tabindex="0" role="button">'+esc(m.director)+'</a>']);
-  items.push(["Rok",esc(String(m.year||"–"))],["Dĺžka",esc(String(m.duration||"–"))],["Krajina",esc(movieCountries(m).join(", ")||"–")],["#",esc(String(m.num))]);
+  items.push(["Rok",esc(String(m.year||"–"))],["Dĺžka",esc(String(m.duration||"–"))],["Krajina",esc(movieCountries(m).map(countryLabel).join(", ")||"–")],["#",esc(String(m.num))]);
   const tmdbUrl=(cached&&cached.tmdbUrl)||`https://www.themoviedb.org/search?query=${encodeURIComponent(m.title)}`;
   const imdbUrl=(cached&&cached.imdbUrl)||null;
   const csfdUrl=m._csfdUrl||null;
@@ -482,8 +483,8 @@ S.openDet = function openDet(id){
     el.onclick=function(e){e.preventDefault();S.closeDet();var inp=document.getElementById("srchInp");if(inp){inp.value=el.dataset.person;inp.dispatchEvent(new Event("input"));}};
   });
   var tagAdd=document.getElementById("detTagAdd");
-  if(tagAdd) tagAdd.onclick=function(){
-    var tag=prompt("Nový tag:");
+  if(tagAdd) tagAdd.onclick=async function(){
+    var tag=await S.promptDialog("Nový tag",{placeholder:"napr. vianočný",ok:"Pridať"});
     if(!tag||!tag.trim())return;
     tag=tag.trim();
     if(!m._tags)m._tags=[];
@@ -620,7 +621,7 @@ S.showStats = function showStats(){
   const ratings=S.all.map(S.getMoviePct).filter(p=>p!=null);
   const avgRating=ratings.length?Math.round(ratings.reduce((a,p)=>a+p,0)/ratings.length):null;
 
-  const genres=top(count(S.all.flatMap(m=>m.genres||[])),10);
+  const genres=top(count(S.all.flatMap(movieGenres)),10);
   const directors=top(count(S.all.flatMap(m=>(m.director||"").split(/,\s*/).map(d=>d.trim()))),10);
   const decades=count(years.map(y=>Math.floor(y/10)*10+"s")).sort((a,b)=>parseInt(a[0])-parseInt(b[0]));
   const months=count(Object.values(S.watchedDates).map(d=>d&&d.slice(0,7))).sort((a,b)=>a[0].localeCompare(b[0])).slice(-12);
@@ -666,14 +667,14 @@ S.openFp = function openFp() {
   cSorted.forEach(function(e) {
     var opt = document.createElement('option');
     opt.value = e[0];
-    opt.textContent = e[0] + ' (' + e[1] + ')';
+    opt.textContent = countryLabel(e[0]) + ' (' + e[1] + ')';
     if (e[0] === S.fpState.country) opt.selected = true;
     cSel.appendChild(opt);
   });
 
   // ── Populate genre checkboxes ─────────────────────────────────
   var gc = {};
-  S.all.forEach(function(m) { (m.genres||[]).forEach(function(g) { gc[g]=(gc[g]||0)+1; }); });
+  S.all.forEach(function(m) { movieGenres(m).forEach(function(g) { gc[g]=(gc[g]||0)+1; }); });
   var gSorted = Object.entries(gc).sort(function(a,b) { return b[1]-a[1]; });
   var gBox = document.getElementById('fpGenreChips');
   gBox.innerHTML = '';
@@ -801,7 +802,7 @@ S.updateFpPills = function updateFpPills() {
     pill('ČSFD min ' + S.fpState.minRatingCsfd + '%', function() { S.fpState.minRatingCsfd=0; S.updateFpBadge(); S.updateFpPills(); S.applyFilters(); });
   }
   if (S.fpState.country) {
-    pill('🌍 ' + S.fpState.country, function() { S.fpState.country=''; S.updateFpBadge(); S.updateFpPills(); S.applyFilters(); });
+    pill(countryLabel(S.fpState.country), function() { S.fpState.country=''; S.updateFpBadge(); S.updateFpPills(); S.applyFilters(); });
   }
   if (S.fpState.tag) {
     pill('Tag: ' + S.fpState.tag, function() { S.fpState.tag=''; S.updateFpBadge(); S.updateFpPills(); S.applyFilters(); });
@@ -879,13 +880,14 @@ S.cycleWatchedMode = function cycleWatchedMode() {
 
 S.getSimilarFilms = function getSimilarFilms(movie, n) {
   n = n || 4;
+  var genres = movieGenres(movie);
   var scored = S.all
     .filter(function(m) { return m.id !== movie.id; })
     .map(function(m) {
       var score = 0;
       // Genre overlap (primary signal)
-      (movie.genres || []).forEach(function(g) {
-        if ((m.genres || []).indexOf(g) >= 0) score += 2;
+      genres.forEach(function(g) {
+        if (movieGenres(m).indexOf(g) >= 0) score += 2;
       });
       // Same director (secondary)
       if (movie.director && m.director && movie.director === m.director) score += 3;

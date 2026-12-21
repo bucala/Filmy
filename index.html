@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131316">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://image.tmdb.org; connect-src 'self' https://api.themoviedb.org https://www.omdbapi.com https://api.github.com https://raw.githubusercontent.com; frame-src https://www.youtube.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://image.tmdb.org; connect-src 'self' https://api.themoviedb.org https://www.omdbapi.com https://api.github.com https://raw.githubusercontent.com; frame-src https://www.youtube.com;">
 <meta name="application-name" content="Filmy">
 <meta name="msapplication-TileColor" content="#0a0a0f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,9 +17,8 @@
 <meta property="og:description" content="Osobná filmová databáza s 1700+ filmami, TMDB hodnoteniami a štatistikami.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/roboto-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/roboto-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" id="pwaManifest" href="manifest.webmanifest">
 
 <link rel="stylesheet" href="style.css">
@@ -83,7 +82,7 @@
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         </button>
         <div class="bulk-inline hidden" id="bulkInline">
-          <button class="hdr-act bulk-sel-all" id="bulkSelAll" title="Vybrať zobrazené filmy" aria-label="Vybrať zobrazené filmy">
+          <button class="hdr-act bulk-sel-all" id="bulkSelAll" title="Vybrať všetky nájdené filmy" aria-label="Vybrať všetky nájdené filmy">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
           </button>
           <span class="bulk-cnt" id="bulkCnt">0</span>
@@ -917,7 +916,7 @@
 <div class="m-ov hidden" id="dupOv">
   <div class="dup-panel" id="dupPanel">
     <div class="admin-hdr">
-      <div class="admin-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><rect x="8" y="2" width="13" height="13" rx="2"/><path d="M4 8H3a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1"/></svg>Duplikaty</div>
+      <div class="admin-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><rect x="8" y="2" width="13" height="13" rx="2"/><path d="M4 8H3a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1"/></svg>Duplikáty</div>
       <button class="admin-close" id="dupClose">&#x2715; Zavrieť</button>
     </div>
     <div id="dupContent"></div>

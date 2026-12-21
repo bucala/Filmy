@@ -36,7 +36,8 @@
           "portable-handler.js",
           "data.js",
           "data.json",
-          "src/**/*.js"
+          "src/**/*.js",
+          "fonts/*"
         ]
       }
     ],

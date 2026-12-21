@@ -2,6 +2,7 @@
 import { S } from './state.js';
 import './platform.js';
 import './storage.js';
+import './dialog.js';
 import './ui.js';
 import './render.js';
 import './players.js';
@@ -13,9 +14,10 @@ import './copy.js';
 import './list.js';
 import { esc, levenshtein, tmdbSrcset } from './lib/text.js';
 import { parseCsfdPercent, parseCsvLine } from './lib/parse.js';
-import { createDebouncedTask } from './lib/browse.js';
+import { createDebouncedTask, toggleAll } from './lib/browse.js';
 import { createTmdbEntry, hasTmdbMovie } from './lib/library.js';
 import { countryFlag, movieCountries } from './lib/countries.js';
+import { movieGenres } from './lib/genres.js';
 import { barRows, needsLowFx } from './lib/visual.js';
 
 if (S.debugMode) console.log("[FilmDB] v" + S.APP_VERSION + " loaded ✅");
@@ -835,6 +837,7 @@ S.initKeyboard = function initKeyboard() {
     }
 
     // Escape → close topmost overlay
+    if (S.openDialog()) return; // the browser closes the dialog itself
     if (e.key === 'Escape') {
       if (!document.getElementById('matchOv').classList.contains('hidden')) {
         S.closeMatchPanel(); return;
@@ -953,21 +956,24 @@ S.openDupPanel = function openDupPanel() {
     el.innerHTML = h;
   }
   document.getElementById('dupOv').classList.remove('hidden');
-  el.addEventListener('click', function(e) {
+  el.onclick = async function(e) {
     var btn = e.target.closest('.dup-del');
     if (!btn) return;
     var id = parseInt(btn.dataset.id, 10);
-    if (!confirm('Naozaj odstrániť film #' + id + '?')) return;
+    var movie = S.all.find(function(m) { return m.id === id; });
+    if (!movie) return;
+    if (!await S.confirmDialog('#' + movie.num + ' ' + (movie.title || '') + ' (' + (movie.year || '?') + ')',
+      { title: 'Odstrániť film?', ok: 'Odstrániť', danger: true })) return;
     S.all = S.all.filter(function(m) { return m.id !== id; });
     S.filt = S.filt.filter(function(m) { return m.id !== id; });
     S.favs.delete(id); S.wl.delete(id); S.watched.delete(id);
     S.safeSave(S.SK, JSON.stringify(S.all));
     S.safeSave(S.FK, JSON.stringify(Array.from(S.favs)));
     S.scheduleAutoPush('dup-delete');
-    S.toast('Film odstraneny');
+    S.toast('Film odstránený');
     S.openDupPanel();
     S.renderAll();
-  });
+  };
 };
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -1034,16 +1040,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
   var bulkSelAllBtn = document.getElementById('bulkSelAll');
   if (bulkSelAllBtn) bulkSelAllBtn.addEventListener('click', function() {
-    var ml = document.getElementById('mlist');
-    var cards = ml.querySelectorAll('[data-id]');
-    var allSelected = Array.from(cards).every(function(c){return S.bulkSel.has(parseInt(c.dataset.id,10));});
-    cards.forEach(function(c) {
-      var id = parseInt(c.dataset.id, 10);
-      if (allSelected) { S.bulkSel.delete(id); c.classList.remove('bulk-sel'); }
-      else { S.bulkSel.add(id); c.classList.add('bulk-sel'); }
-      c.setAttribute('aria-pressed',String(S.bulkSel.has(id)));
+    // Everything the current search and filters found, not only rendered cards.
+    var selected = toggleAll(S.bulkSel, S.filt.map(function(m) { return m.id; }));
+    document.querySelectorAll('#mlist [data-id]').forEach(function(c) {
+      var on = S.bulkSel.has(parseInt(c.dataset.id, 10));
+      c.classList.toggle('bulk-sel', on);
+      c.setAttribute('aria-pressed', String(on));
     });
     S.updateBulkCnt();
+    S.toast(selected ? 'Vybrané filmy: ' + S.bulkSel.size : 'Výber zrušený');
   });
 
   var bulkFav = document.getElementById('bulkFav');
@@ -1075,9 +1080,12 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   var bulkRm = document.getElementById('bulkRm');
-  if (bulkRm) bulkRm.addEventListener('click', function() {
+  if (bulkRm) bulkRm.addEventListener('click', async function() {
     if (!S.bulkSel.size) return;
-    if (!confirm('Naozaj odstrániť ' + S.bulkSel.size + ' filmov?')) return;
+    var names = S.all.filter(function(m) { return S.bulkSel.has(m.id); }).map(function(m) { return m.title; });
+    var more = names.length > 5 ? '\n… a ďalšie: ' + (names.length - 5) : '';
+    if (!await S.confirmDialog(names.slice(0, 5).join('\n') + more,
+      { title: 'Odstrániť vybrané filmy (' + names.length + ')?', ok: 'Odstrániť', danger: true })) return;
     S.all = S.all.filter(function(m) { return !S.bulkSel.has(m.id); });
     S.bulkSel.forEach(function(id) { S.favs.delete(id); S.wl.delete(id); S.watched.delete(id); });
     S.safeSave(S.SK, JSON.stringify(S.all));
@@ -1192,7 +1200,7 @@ S.openDecadePanel = function openDecadePanel() {
     var genreCnt = {};
     var dirCnt = {};
     ms.forEach(function(m) {
-      (m.genres || []).forEach(function(g) { genreCnt[g] = (genreCnt[g] || 0) + 1; });
+      movieGenres(m).forEach(function(g) { genreCnt[g] = (genreCnt[g] || 0) + 1; });
       if (m.director) dirCnt[m.director] = (dirCnt[m.director] || 0) + 1;
     });
     var topGenre = Object.entries(genreCnt).sort(function(a, b) { return b[1] - a[1]; })[0];
@@ -1369,8 +1377,8 @@ S.openSharePanel = function openSharePanel(movieId) {
   var c = S.liveCache[m.id] || {};
   var tmdbUrl = m.tmdb_id ? 'https://www.themoviedb.org/movie/' + m.tmdb_id : '';
   var text = m.title + ' (' + (m.year || '?') + ')';
-  if (m.director) text += '\nReziser: ' + m.director;
-  if (m.genres && m.genres.length) text += '\nZanre: ' + m.genres.join(', ');
+  if (m.director) text += '\nRežisér: ' + m.director;
+  if (m.genres && m.genres.length) text += '\nŽánre: ' + movieGenres(m).join(', ');
   var pct = S.getMoviePct(m);
   if (pct != null) text += '\nHodnotenie: ' + pct + '%';
   if (tmdbUrl) text += '\n' + tmdbUrl;

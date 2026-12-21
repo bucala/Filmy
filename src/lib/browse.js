@@ -1,4 +1,6 @@
 /* Search and scheduling helpers shared by the library UI and unit tests. */
+import { movieGenres } from './genres.js';
+
 export function createLibrarySearch(createIndex, cacheLimit = 8) {
   let library = null, libraryLength = 0, index = null;
   let exactFields = new WeakMap();
@@ -15,7 +17,7 @@ export function createLibrarySearch(createIndex, cacheLimit = 8) {
     if (!exactFields.has(movie)) {
       exactFields.set(movie, [
         movie.title || '', movie.director || '', String(movie.year || ''),
-        (movie.genres || []).join(' '), (movie._tags || []).join(' ')
+        (movie.genres || []).concat(movieGenres(movie)).join(' '), (movie._tags || []).join(' ')
       ].map(value => value.toLowerCase()));
     }
     return exactFields.get(movie);
@@ -54,6 +56,16 @@ export function createLibrarySearch(createIndex, cacheLimit = 8) {
   }
 
   return { search, reset };
+}
+
+/* Selects every id, or clears them when all were already selected. */
+export function toggleAll(selection, ids) {
+  const select = ids.some(id => !selection.has(id));
+  for (const id of ids) {
+    if (select) selection.add(id);
+    else selection.delete(id);
+  }
+  return select;
 }
 
 export function createDebouncedTask(callback, delay, onPending = () => {}) {

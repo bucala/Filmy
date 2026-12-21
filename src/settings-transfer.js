@@ -182,8 +182,9 @@ S.exportSettingsFile = async function exportSettingsFile() {
   if (busy) return false;
   try {
     const content = serializeSettingsFile(S.collectSettings(), S.APP_VERSION);
-    if (!confirm('Uložiť všetky nastavenia do súboru? Súbor môže obsahovať API kľúče a prístupové údaje SMB bez šifrovania. Chráň ho a nezdieľaj verejne. Filmové dáta sa neexportujú.')) return false;
-    setBusy(true); status('Vyber súbor pre nastavenia…');
+    setBusy(true);
+    if (!await S.confirmDialog('Súbor môže obsahovať API kľúče a prístupové údaje SMB bez šifrovania. Chráň ho a nezdieľaj verejne. Filmové dáta sa neexportujú.', { title: 'Uložiť všetky nastavenia do súboru?', ok: 'Uložiť' })) return false;
+    status('Vyber súbor pre nastavenia…');
     const result = await saveFile(content, 'filmy-nastavenia-' + new Date().toISOString().slice(0, 10) + '.json');
     if (result.cancelled) { status('Uloženie nastavení zrušené.'); return false; }
     status(result.download ? 'Stiahnutie súboru nastavení spustené.' : 'Nastavenia uložené do súboru.');
@@ -194,9 +195,9 @@ S.exportSettingsFile = async function exportSettingsFile() {
   } finally { setBusy(false); }
 };
 
-S.importSettingsText = function importSettingsText(content) {
+S.importSettingsText = async function importSettingsText(content) {
   const settings = parseSettingsFile(content);
-  if (!confirm('Načítať nastavenia zo súboru a nahradiť aktuálne nastavenia vrátane kľúčov a prehrávania? Filmy, obľúbené, watchlist, videné a metadáta sa nezmenia. Synchronizácia sa nespustí.')) {
+  if (!await S.confirmDialog('Nahradia sa aktuálne nastavenia vrátane kľúčov a prehrávania. Filmy, obľúbené, watchlist, videné a metadáta sa nezmenia. Synchronizácia sa nespustí.', { title: 'Načítať nastavenia zo súboru?', ok: 'Načítať' })) {
     status('Načítanie nastavení zrušené.'); return false;
   }
   S.applySettingsFromFile(settings);
@@ -212,7 +213,7 @@ S.loadSettingsFile = async function loadSettingsFile(file) {
     let text;
     try { text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()); }
     catch { throw new Error('Súbor nastavení sa nepodarilo prečítať ako UTF-8.'); }
-    return S.importSettingsText(text);
+    return await S.importSettingsText(text);
   } catch (error) { status(error.message, true); return false; }
   finally { setBusy(false); }
 };
@@ -224,7 +225,7 @@ S.chooseSettingsFile = async function chooseSettingsFile() {
     try {
       const result = await S.nativeAppRequest('loadSettings');
       if (result.cancelled) { status('Načítanie nastavení zrušené.'); return false; }
-      return S.importSettingsText(result.content);
+      return await S.importSettingsText(result.content);
     } catch (error) { status(error.message, true); return false; }
     finally { setBusy(false); }
   }

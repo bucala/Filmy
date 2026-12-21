@@ -9,6 +9,10 @@ Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/).
 ## [Unreleased]
 
 ### Pridané
+- **Vlastné dialógy**: potvrdenia, nový tag a zobrazenie cesty už nepoužívajú systémové okná prehliadača. Ladia so skinom, dajú sa ovládať TV ovládačom aj klávesnicou, Späť/Esc ich zruší a pri mazaní je vopred vybrané Zrušiť.
+- **Výber všetkých nájdených filmov**: v Hromadnom výbere tlačidlo označí všetky filmy podľa aktuálneho hľadania a filtrov, nielen načítané karty. Pred odstránením sa zobrazí počet a prvé názvy.
+- **Slovenské názvy krajín a vlajky**: v mape, filtri aj detaile; vlajky sa zobrazia aj na Windows.
+- **Písmo v aplikácii**: Roboto je súčasťou aplikácie namiesto sťahovania z Google Fonts, takže vyzerá offline rovnako vo webe, Androide aj Windows (licencie v `fonts/README.md`).
 - **Nový detail filmu**: veľké pozadie s plagátom a názvom, výrazné tlačidlo Prehrať, hodnotenia zo všetkých dostupných zdrojov vedľa seba, prehľadná tabuľka údajov a väčšie plagáty podobných filmov. Na počítači a TV v dvoch stĺpcoch, na mobile pod sebou.
 - **Štatistiky bez externej knižnice**: dlaždice s ikonami a stĺpcové grafy (dekády, žánre, režiséri, videné po mesiacoch) kreslené priamo v HTML/CSS. Fungujú offline, menia farbu podľa skinu a pri každom stĺpci je číslo.
 - **Spodná lišta s popiskami na mobile**: ikony majú názvy a lišta sa posúva do strany, takže je dostupných všetkých 12 funkcií.
@@ -37,6 +41,9 @@ Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/).
 - **Testy štartu desktopu**: overenie vypnutia GPU akcelerácie pred pripravenosťou Electronu na Windows a zachovania predvoleného vykresľovania na Linux/macOS (`test/desktop-startup.test.js`).
 
 ### Opravené
+- **Zdvojené žánre**: rôzne zápisy z EMDB a TMDB (Horor/Horror, Scifi/Science Fiction, Krimi/Kriminálny…) sa v kartách, filtroch, štatistikách a hľadaní správajú ako jeden žáner. Uložené dáta filmov sa nemenia.
+- **Mazanie duplikátov**: po opakovanom otvorení panelu sa potvrdenie zobrazilo viackrát.
+- **Kopírovanie cesty**: ak prehliadač nepovolí schránku, zobrazí sa okno s cestou na ručné skopírovanie.
 - **Orezané riadky na domovskej obrazovke**: Pokračovať v sledovaní a Naposledy pridané sa zobrazujú celé a posúvajú sa spolu s knižnicou.
 - **Bočná lišta na TV a notebookoch**: všetkých 12 položiek sa zmestí aj na výšku 720 px.
 - **Ovládač na TV**: Filmová mapa, Časová os a Dekádový prehľad sa dajú ovládať šípkami; detail filmu začína na tlačidle Prehrať.
