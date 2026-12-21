@@ -11,10 +11,12 @@ import './settings-transfer.js';
 import './tv.js';
 import './copy.js';
 import './list.js';
-import { esc, levenshtein } from './lib/text.js';
+import { esc, levenshtein, tmdbSrcset } from './lib/text.js';
 import { parseCsfdPercent, parseCsvLine } from './lib/parse.js';
 import { createDebouncedTask } from './lib/browse.js';
 import { createTmdbEntry, hasTmdbMovie } from './lib/library.js';
+import { countryFlag, movieCountries } from './lib/countries.js';
+import { barRows, needsLowFx } from './lib/visual.js';
 
 if (S.debugMode) console.log("[FilmDB] v" + S.APP_VERSION + " loaded ✅");
 
@@ -36,9 +38,8 @@ S.loadPdfJs = function loadPdfJs(){
 
 S.loadJSZip = function loadJSZip(){return S.loadScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");};
 
-S.loadChartJs = function loadChartJs(){return S.loadScript("https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js");};
-
 S.init = function init(){
+  document.documentElement.classList.toggle('low-fx',needsLowFx({tv:S._tvOn,software:!!window.filmyNative,memory:navigator.deviceMemory}));
   // Apply all visual layers early — prevents flash of unstyled content
   var _t=localStorage.getItem('mdb_theme1')||'dark';
   document.documentElement.setAttribute('data-skin',_t);
@@ -77,6 +78,13 @@ window.onerror=function(msg,src,line,col,err){
   if(typeof S.toast==="function") S.toast("⚠ Chyba: "+(err&&err.message?err.message:msg).slice(0,80));
   return false; // don't suppress default browser logging
 };
+
+// A poster that cannot load (offline, removed from TMDB) leaves its placeholder
+// colour instead of the browser's broken-image icon. Error events do not bubble.
+document.addEventListener("error",function(e){
+  var el=e.target;
+  if(el&&el.matches&&el.matches("img.cpost,img.lposter,img.pw-poster,img.sim-poster,img.dec-poster,img.tl-poster"))el.style.visibility="hidden";
+},true);
 
 window.addEventListener("unhandledrejection",function(e){
   var reason=e.reason;
@@ -463,22 +471,18 @@ S.toast(_modeLabel);
     S.favMode=!S.favMode;S.wlMode=false;S.watchedMode=false;
     this.className="hdr-act hdr-act-fav"+(S.favMode?" active":"");
     document.getElementById("btnWl").className="hdr-act hdr-act-wl";
-    document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active");});
-    if(!S.favMode){var ca=document.getElementById("chipAll");if(ca)ca.classList.add("active");}
     S.applyFilters();
   });
   document.getElementById("btnWl").addEventListener("click",function(){
     S.wlMode=!S.wlMode;S.favMode=false;S.watchedMode=false;
     this.className="hdr-act hdr-act-wl"+(S.wlMode?" active":"");
     document.getElementById("btnFav").className="hdr-act hdr-act-fav";
-    document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active");});
-    if(!S.wlMode){var ca=document.getElementById("chipAll");if(ca)ca.classList.add("active");}
     S.applyFilters();
   });
   document.getElementById("btnBack").addEventListener("click",S.closeDet);
   document.getElementById("btnStatCls").addEventListener("click",S.closeStat);
   document.getElementById("trClose").addEventListener("click",S.closeTr);
-  document.getElementById("btnBatchStop").addEventListener("click",function(){S.liveRunning=false;document.getElementById("batchBar").classList.add("hidden");/* bar is in flow now */S.saveLiveCache();S.renderList(S.filt);S.toast("Prerusene.");});
+  document.getElementById("btnBatchStop").addEventListener("click",function(){S.liveRunning=false;document.getElementById("batchBar").classList.add("hidden");/* bar is in flow now */S.saveLiveCache();S.renderList(S.filt);S.toast("Prerušené.");});
   document.getElementById("fileInp").addEventListener("change",S.handleFile);
   /* old emptyPdfBtn removed */
   document.getElementById("settOverlay").addEventListener("click",S.closeSett);
@@ -498,7 +502,7 @@ S.toast(_modeLabel);
   var _etmdbSa=document.getElementById("tmdbSaveKey");if(_etmdbSa)_etmdbSa.addEventListener("click",function(){var k=document.getElementById("tmdbKeyInp").value.trim();S.tmdbKey=k;localStorage.setItem("tmdb_key",k);S.keyStatus("tmdbKeySt",k);S.toast(k?"TMDB k\u013E\u00FA\u010D ulo\u017Een\u00FD":"TMDB k\u013E\u00FA\u010D vymazan\u00FD");});
   document.getElementById("settBtnPdf").addEventListener("click",S.impPdf);
   var _eBatch=document.getElementById("settBtnBatch");if(_eBatch)_eBatch.addEventListener("click",S.settStartBatch);
-  var _eStop=document.getElementById("settBtnStop");if(_eStop)_eStop.addEventListener("click",function(){S.liveRunning=false;this.classList.add("hidden");document.getElementById("batchBar").classList.add("hidden");S.saveLiveCache();S.renderList(S.filt);S.toast("Prerusene.");});
+  var _eStop=document.getElementById("settBtnStop");if(_eStop)_eStop.addEventListener("click",function(){S.liveRunning=false;this.classList.add("hidden");document.getElementById("batchBar").classList.add("hidden");S.saveLiveCache();S.renderList(S.filt);S.toast("Prerušené.");});
   document.getElementById('omdbSaveKey').addEventListener('click',function(){
     var k=document.getElementById('omdbKeyInp').value.trim();
     S.omdbKey=k;localStorage.setItem('omdb_key',k);
@@ -930,7 +934,7 @@ S.openDupPanel = function openDupPanel() {
   var groups = S.findDuplicates();
   var el = document.getElementById('dupContent');
   if (!groups.length) {
-    el.innerHTML = '<div class="dup-empty">Ziadne duplikaty nenajdene</div>';
+    el.innerHTML = '<div class="dup-empty">Žiadne duplikáty sa nenašli</div>';
   } else {
     var h = '';
     groups.forEach(function(g, gi) {
@@ -942,7 +946,7 @@ S.openDupPanel = function openDupPanel() {
         h += '<div class="dup-row">' + poster +
           '<div class="dup-info"><div class="dup-title">' + esc(m.title || '') + '</div>' +
           '<div class="dup-meta">#' + m.num + ' | ' + (m.year || '?') + ' | ID:' + m.id + '</div></div>' +
-          '<button class="dup-del" data-id="' + m.id + '" title="Odstranit">&#x2715;</button></div>';
+          '<button class="dup-del" data-id="' + m.id + '" title="Odstrániť">&#x2715;</button></div>';
       });
       h += '</div>';
     });
@@ -953,7 +957,7 @@ S.openDupPanel = function openDupPanel() {
     var btn = e.target.closest('.dup-del');
     if (!btn) return;
     var id = parseInt(btn.dataset.id, 10);
-    if (!confirm('Naozaj odstranit film #' + id + '?')) return;
+    if (!confirm('Naozaj odstrániť film #' + id + '?')) return;
     S.all = S.all.filter(function(m) { return m.id !== id; });
     S.filt = S.filt.filter(function(m) { return m.id !== id; });
     S.favs.delete(id); S.wl.delete(id); S.watched.delete(id);
@@ -987,6 +991,7 @@ S.toggleBulkMode = function toggleBulkMode() {
     ml.classList.add('bulk-mode');
     inl.classList.remove('hidden');
     btn.classList.add('on');
+    if (inl.scrollIntoView) inl.scrollIntoView({ block: 'nearest', inline: 'center' });
   } else {
     ml.classList.remove('bulk-mode');
     inl.classList.add('hidden');
@@ -1046,7 +1051,7 @@ document.addEventListener('DOMContentLoaded', function() {
     S.bulkSel.forEach(function(id) { S.favs.add(id); });
     S.safeSave(S.FK, JSON.stringify(Array.from(S.favs)));
     S.applyFilters();
-    S.toast(S.bulkSel.size + ' filmov pridanych do oblubenych');
+    S.toast(S.bulkSel.size + ' filmov pridaných do obľúbených');
     S.scheduleAutoPush('bulk-fav');
   });
 
@@ -1055,7 +1060,7 @@ document.addEventListener('DOMContentLoaded', function() {
     S.bulkSel.forEach(function(id) { S.wl.add(id); });
     S.safeSave(S.WK, JSON.stringify(Array.from(S.wl)));
     S.applyFilters();
-    S.toast(S.bulkSel.size + ' filmov pridanych do watchlistu');
+    S.toast(S.bulkSel.size + ' filmov pridaných do watchlistu');
     S.scheduleAutoPush('bulk-wl');
   });
 
@@ -1065,19 +1070,19 @@ document.addEventListener('DOMContentLoaded', function() {
     S.safeSave(S.VK, JSON.stringify(Array.from(S.watched)));
     S.safeSave(S.VDK, JSON.stringify(S.watchedDates));
     S.applyFilters();
-    S.toast(S.bulkSel.size + ' filmov oznacenych ako videne');
+    S.toast(S.bulkSel.size + ' filmov označených ako videné');
     S.scheduleAutoPush('bulk-watched');
   });
 
   var bulkRm = document.getElementById('bulkRm');
   if (bulkRm) bulkRm.addEventListener('click', function() {
     if (!S.bulkSel.size) return;
-    if (!confirm('Naozaj odstranit ' + S.bulkSel.size + ' filmov?')) return;
+    if (!confirm('Naozaj odstrániť ' + S.bulkSel.size + ' filmov?')) return;
     S.all = S.all.filter(function(m) { return !S.bulkSel.has(m.id); });
     S.bulkSel.forEach(function(id) { S.favs.delete(id); S.wl.delete(id); S.watched.delete(id); });
     S.safeSave(S.SK, JSON.stringify(S.all));
     S.safeSave(S.FK, JSON.stringify(Array.from(S.favs)));
-    S.toast(S.bulkSel.size + ' filmov odstranenych');
+    S.toast(S.bulkSel.size + ' filmov odstránených');
     S.toggleBulkMode();
     S.renderAll();
     S.scheduleAutoPush('bulk-rm');
@@ -1087,31 +1092,22 @@ document.addEventListener('DOMContentLoaded', function() {
 S.openMapPanel = function openMapPanel() {
   var counts = {};
   S.all.forEach(function(m) {
-    var c = (m.country || '').trim();
-    if (!c) return;
-    c.split(/[,\/]/).forEach(function(part) {
-      var p = part.trim();
-      if (p) counts[p] = (counts[p] || 0) + 1;
-    });
+    movieCountries(m).forEach(function(c) { counts[c] = (counts[c] || 0) + 1; });
   });
-  var sorted = Object.entries(counts).sort(function(a, b) { return b[1] - a[1]; });
-  var maxCnt = sorted.length ? sorted[0][1] : 1;
-  var total = sorted.reduce(function(s, e) { return s + e[1]; }, 0);
-  var h = '<div class="map-total">' + sorted.length + ' krajin | ' + total + ' filmov celkovo</div><div class="map-grid">';
-  sorted.forEach(function(e) {
-    var name = e[0], cnt = e[1];
-    var key = name.toLowerCase();
-    var flag = S.COUNTRY_FLAGS[key] || '&#127988;';
-    var pct = Math.round(cnt / maxCnt * 100);
-    h += '<div class="map-country" data-country="' + esc(name) + '"><span class="map-flag">' + flag + '</span>' +
-      '<div style="flex:1;min-width:0"><div class="map-cname">' + esc(name) + '</div>' +
-      '<div class="map-bar" style="width:' + pct + '%"></div></div>' +
-      '<span class="map-ccnt">' + cnt + '</span></div>';
+  var rows = barRows(Object.entries(counts).sort(function(a, b) { return b[1] - a[1]; }));
+  var known = S.all.filter(function(m) { return movieCountries(m).length; }).length;
+  var h = '<div class="map-total">Krajín: ' + rows.length + ' · filmov s krajinou: ' + known + '</div><div class="map-grid">';
+  rows.forEach(function(r) {
+    h += '<div class="map-country" data-country="' + esc(r.label) + '" tabindex="0" role="button">' +
+      '<span class="map-flag" aria-hidden="true">' + countryFlag(r.label) + '</span>' +
+      '<div class="map-body"><div class="map-cname">' + esc(r.label) + '</div>' +
+      '<div class="map-track"><div class="map-bar" style="width:' + r.pct + '%"></div></div></div>' +
+      '<span class="map-ccnt">' + r.value + '</span></div>';
   });
-  h += '</div>';
-  document.getElementById('mapContent').innerHTML = h;
+  var content = document.getElementById('mapContent');
+  content.innerHTML = h + '</div>';
   document.getElementById('mapOv').classList.remove('hidden');
-  document.getElementById('mapContent').addEventListener('click', function(e) {
+  content.onclick = function(e) {
     var card = e.target.closest('.map-country');
     if (!card) return;
     document.getElementById('mapOv').classList.add('hidden');
@@ -1120,7 +1116,7 @@ S.openMapPanel = function openMapPanel() {
     S.updateFpPills();
     S.applyFilters();
     S.toast('Filter: ' + card.dataset.country);
-  });
+  };
 };
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -1150,7 +1146,7 @@ S.openTimeline = function openTimeline() {
     var show = ms.slice(0, 5);
     show.forEach(function(m) {
       if (m.poster_thumb && m.poster_thumb.length > 10) {
-        h += '<img class="tl-poster" src="' + esc(m.poster_thumb) + '" data-id="' + m.id + '" title="' + esc(m.title || '') + '" loading="lazy">';
+        h += '<img class="tl-poster" src="' + esc(m.poster_thumb) + '" srcset="' + esc(tmdbSrcset(m.poster_thumb)) + '" sizes="60px" data-id="' + m.id + '" title="' + esc(m.title || '') + '" alt="' + esc(m.title || '') + '" tabindex="0" role="button" loading="lazy" decoding="async" width="60" height="90">';
       }
     });
     if (ms.length > 5) h += '<div class="tl-cnt">+' + (ms.length - 5) + '</div>';
@@ -1162,13 +1158,13 @@ S.openTimeline = function openTimeline() {
   h += '</div></div>';
   document.getElementById('timelineContent').innerHTML = h;
   document.getElementById('timelineOv').classList.remove('hidden');
-  document.getElementById('timelineContent').addEventListener('click', function(e) {
+  document.getElementById('timelineContent').onclick = function(e) {
     var poster = e.target.closest('.tl-poster');
     if (poster && poster.dataset.id) {
       document.getElementById('timelineOv').classList.add('hidden');
       S.openDet(parseInt(poster.dataset.id, 10));
     }
-  });
+  };
 };
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -1210,9 +1206,9 @@ S.openDecadePanel = function openDecadePanel() {
     h += '<div class="dec-scroll">';
     ms.sort(function(a, b) { return (a.year || 0) - (b.year || 0); });
     ms.forEach(function(m) {
-      h += '<div class="dec-card" data-id="' + m.id + '">';
+      h += '<div class="dec-card" data-id="' + m.id + '" tabindex="0" role="button" aria-label="' + esc(m.title || '') + '">';
       if (m.poster_thumb && m.poster_thumb.length > 10) {
-        h += '<img class="dec-poster" src="' + esc(m.poster_thumb) + '" alt="" loading="lazy">';
+        h += '<img class="dec-poster" src="' + esc(m.poster_thumb) + '" srcset="' + esc(tmdbSrcset(m.poster_thumb)) + '" sizes="96px" alt="" loading="lazy" decoding="async" width="96" height="144">';
       } else {
         h += '<div class="dec-ph">' + esc((m.title || '').substring(0, 15)) + '</div>';
       }
@@ -1222,13 +1218,13 @@ S.openDecadePanel = function openDecadePanel() {
   });
   document.getElementById('decadeContent').innerHTML = h;
   document.getElementById('decadeOv').classList.remove('hidden');
-  document.getElementById('decadeContent').addEventListener('click', function(e) {
+  document.getElementById('decadeContent').onclick = function(e) {
     var card = e.target.closest('.dec-card');
     if (card && card.dataset.id) {
       document.getElementById('decadeOv').classList.add('hidden');
       S.openDet(parseInt(card.dataset.id, 10));
     }
-  });
+  };
 };
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -1283,12 +1279,12 @@ document.addEventListener('DOMContentLoaded', function() {
           h += poster ? '<img class="qa-poster" src="' + esc(poster) + '" loading="lazy">' : '<div class="qa-poster" style="background:var(--card2)"></div>';
           h += '<div class="qa-info"><div class="qa-title">' + esc(r.title || '') + '</div>';
           h += '<div class="qa-meta">' + yr + ' | TMDB:' + r.id + '</div></div>';
-          h += '<button class="qa-add" data-tmdb="' + r.id + '"' + (exists ? ' disabled title="Uz existuje"' : '') + '>' + (exists ? 'Existuje' : '+ Pridat') + '</button>';
+          h += '<button class="qa-add" data-tmdb="' + r.id + '"' + (exists ? ' disabled title="Uz existuje"' : '') + '>' + (exists ? 'Existuje' : '+ Pridať') + '</button>';
           h += '</div>';
         });
         results.innerHTML = h;
       })
-      .catch(function() { status.textContent = 'Chyba pri hladani'; });
+      .catch(function() { status.textContent = 'Chyba pri hľadaní'; });
   }
 
   btn.addEventListener('click', qaSearch);
@@ -1306,8 +1302,8 @@ document.addEventListener('DOMContentLoaded', function() {
       .then(function(d) {
         var movie = S.insertMovie(createTmdbEntry(d));
         if(!movie){addBtn.textContent='Neuložený';addBtn.disabled=false;return;}
-        addBtn.textContent = 'Pridany';
-        S.toast(movie.title + ' pridany');
+        addBtn.textContent = 'Pridaný';
+        S.toast(movie.title + ' pridaný');
       })
       .catch(function() { addBtn.textContent = 'Chyba'; addBtn.disabled = false; });
   });
@@ -1382,7 +1378,7 @@ S.openSharePanel = function openSharePanel(movieId) {
   var h = '<div class="share-text">' + esc(text).replace(/\n/g, '<br>') + '</div>';
   h += '<div class="share-btns">';
   if (navigator.share) {
-    h += '<button class="share-btn primary" id="shareNative">Zdielat</button>';
+    h += '<button class="share-btn primary" id="shareNative">Zdieľať</button>';
   }
   h += '<button class="share-btn" id="shareCopy">Kopirovat text</button>';
   if (tmdbUrl) h += '<button class="share-btn" id="shareTmdb">Otvorit TMDB</button>';

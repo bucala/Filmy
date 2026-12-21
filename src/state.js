@@ -8,6 +8,7 @@ S.STAR_ON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="var(--gold)" 
 S.STAR_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
 S.EYE_ON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 S.EYE_OFF = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+S.CHECK_ICO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg>';
 S.FILM_ICO = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><rect x="2" y="3" width="15" height="18" rx="2"/><path d="M17 7h3l2 4-2 4h-3"/><circle cx="9" cy="12" r="3"/></svg>';
 S.all = [];
 S.filt = [];
@@ -15,7 +16,6 @@ S.favs = new Set();
 S.wl = new Set();
 S.watched = new Set();
 S.watchedDates = {};
-S.genre = "";
 S.grid = false;
 S.posterWall = false;
 S.favMode = false;
@@ -64,7 +64,6 @@ S.FUSE_OPTS = {
 };
 S.PAGE_SIZE = 24; // smaller initial batch = faster first paint / lower initial RAM on weak devices; only changes how often appendCards() runs while scrolling, not what's shown
 S.curPage = 0;
-S.chartInstances = {};
 S.VIEW_MODES = ['list','grid','posterwall'];
 S.VIEW_ICONS = {
   list:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="14" y2="12"/></svg>',
@@ -90,9 +89,9 @@ S.THEME_KEY = 'mdb_theme1';
 S.THEME_ACCENTS = {
   dark:    { gold: '#d4a943', gold2: '#f0c060' },
   slate:   { gold: '#5aabff', gold2: '#88ccff' },
-  crimson: { gold: '#e85555', gold2: '#ff8080' },
+  crimson: { gold: '#ee6262', gold2: '#ff8080' },
   forest:  { gold: '#6ac840', gold2: '#98f060' },
-  linen:   { gold: '#7a5c18', gold2: '#a07a28' },
+  linen:   { gold: '#725515', gold2: '#a07a28' },
   paper:   { gold: '#1a4e7c', gold2: '#2a70b0' },
   // legacy aliases for backwards compatibility
   gold:    { gold: '#d4a943', gold2: '#f0c060' },
@@ -121,24 +120,6 @@ S.autoPushTimer = null;
 S.ghPushInProgress = false;
 S.bulkMode = false;
 S.bulkSel = new Set();
-S.COUNTRY_FLAGS = {
-  'usa':'&#127482;&#127480;','united states':'&#127482;&#127480;','us':'&#127482;&#127480;',
-  'uk':'&#127468;&#127463;','united kingdom':'&#127468;&#127463;','great britain':'&#127468;&#127463;',
-  'france':'&#127467;&#127479;','fr':'&#127467;&#127479;',
-  'germany':'&#127465;&#127466;','de':'&#127465;&#127466;',
-  'czech republic':'&#127464;&#127487;','cz':'&#127464;&#127487;','czechia':'&#127464;&#127487;',
-  'slovakia':'&#127480;&#127472;','sk':'&#127480;&#127472;',
-  'italy':'&#127470;&#127481;','japan':'&#127471;&#127477;','spain':'&#127466;&#127480;',
-  'south korea':'&#127472;&#127479;','korea':'&#127472;&#127479;','canada':'&#127464;&#127462;',
-  'australia':'&#127462;&#127482;','india':'&#127470;&#127475;','china':'&#127464;&#127475;',
-  'sweden':'&#127480;&#127466;','denmark':'&#127465;&#127472;','norway':'&#127475;&#127476;',
-  'russia':'&#127479;&#127482;','poland':'&#127477;&#127473;','hungary':'&#127469;&#127482;',
-  'ireland':'&#127470;&#127466;','belgium':'&#127463;&#127466;','netherlands':'&#127475;&#127473;',
-  'new zealand':'&#127475;&#127487;','brazil':'&#127463;&#127479;','mexico':'&#127474;&#127485;',
-  'argentina':'&#127462;&#127479;','austria':'&#127462;&#127481;','switzerland':'&#127464;&#127469;',
-  'finland':'&#127467;&#127470;','turkey':'&#127481;&#127479;','romania':'&#127479;&#127476;',
-  'portugal':'&#127477;&#127481;','thailand':'&#127481;&#127469;','south africa':'&#127487;&#127462;'
-};
 S.dragSrcId = null;
 S.DEBUG_MODE_KEY = 'mdb_debug_mode';
 S.debugMode = localStorage.getItem(S.DEBUG_MODE_KEY) === '1';

@@ -5,7 +5,6 @@ import globals from 'globals';
    before the module entry (CDN libs + portable-handler.js + data.js). */
 const appGlobals = {
   Fuse: 'readonly',
-  Chart: 'readonly',
   pdfjsLib: 'readonly',
   JSZip: 'readonly',
   PREBAKED_LIVE: 'readonly',

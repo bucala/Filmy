@@ -5,7 +5,7 @@
    - CDN libs (versioned) → Cache-First (immutable)
    ══════════════════════════════════════════════════════════════════ */
 
-const CACHE = "filmy-20261213-2155";
+const CACHE = "filmy-20261221-2200";
 
 /* Runtime cache for TMDB posters/backdrops — separate from CACHE so it
    survives shell version bumps (posters rarely change; losing them on every
@@ -57,6 +57,8 @@ const SHELL  = [
   "./src/lib/copy.js",
   "./src/lib/copy-web.js",
   "./src/lib/changelog.js",
+  "./src/lib/countries.js",
+  "./src/lib/visual.js",
   "./portable-handler.js",
   "./CHANGELOG.md",
   "./manifest.webmanifest",
@@ -119,11 +121,8 @@ self.addEventListener("fetch", function(e){
     e.respondWith(
       caches.open(POSTER_CACHE).then(function(cache){
         return cache.match(e.request).then(function(cached){
-          if(cached){
-            /* Serve the cached copy instantly, refresh it in the background. */
-            fetch(e.request).then(function(res){ return cache.put(e.request, res); }).catch(function(){});
-            return cached;
-          }
+          /* TMDB never changes the image behind a path, so no revalidation. */
+          if(cached) return cached;
           return fetch(e.request).then(function(res){
             cache.put(e.request, res.clone());
             trimPosterCache();

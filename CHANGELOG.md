@@ -9,6 +9,12 @@ Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/).
 ## [Unreleased]
 
 ### Pridané
+- **Nový detail filmu**: veľké pozadie s plagátom a názvom, výrazné tlačidlo Prehrať, hodnotenia zo všetkých dostupných zdrojov vedľa seba, prehľadná tabuľka údajov a väčšie plagáty podobných filmov. Na počítači a TV v dvoch stĺpcoch, na mobile pod sebou.
+- **Štatistiky bez externej knižnice**: dlaždice s ikonami a stĺpcové grafy (dekády, žánre, režiséri, videné po mesiacoch) kreslené priamo v HTML/CSS. Fungujú offline, menia farbu podľa skinu a pri každom stĺpci je číslo.
+- **Spodná lišta s popiskami na mobile**: ikony majú názvy a lišta sa posúva do strany, takže je dostupných všetkých 12 funkcií.
+- **Plagáty v zobrazení Zoznam**: každý riadok má malý plagát.
+- **Úsporný režim efektov**: rozmazanie, tiene a zväčšovanie sa vypnú na TV, v aplikácii pre Windows (kreslí bez grafickej karty) a na zariadeniach s najviac 2 GB pamäte.
+- **Testy vzhľadu**: zlučovanie krajín, čitateľnosť textu na farbe skinu, dĺžky stĺpcov, úsporný režim a poradie navigácie (`test/visual.test.js`).
 - **Vytvor zoznam**: nová samostatná ikona v navigácii na výber filmov do pomenovaného zoznamu (JSON), nezávislá od Kopírovania — vlastný výber na karte, vlastná spodná lišta a tlačidlo Exportovať zoznam, bez priečinkov či prenosu súborov. Zoznam uchováva iba číslo, názov a rok filmu. V Kopírovaní pribudlo tlačidlo **Importovať zoznam** priamo v paneli — načíta exportovaný súbor, spáruje filmy podľa čísla (záložne podľa názvu a roka) a predvyberie ich na kopírovanie; výber zostáva po importe plne editovateľný kliknutím na karty.
 - **Náhľad pred exportom zoznamu**: tlačidlo Exportovať zoznam teraz najprv otvorí prehľad vybraných filmov — každý sa dá jednotlivo odstrániť (✕) a cez vyhľadávacie pole možno pridať ďalšie, bez zatvárania okna. Názov zoznamu sa zadáva priamo v tomto okne; export sa potvrdí až samostatným tlačidlom.
 - **Náhľad "Názvy a cesty" v Kopírovaní**: nové tlačidlo v paneli kopírovania zobrazí podokno so zoznamom práve vybraných filmov a ich lokálnej cesty (alebo predvoleného názvu súboru, ak cesta nie je nastavená) — funguje rovnako po ručnom výbere aj po importe zoznamu.
@@ -31,8 +37,16 @@ Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/).
 - **Testy štartu desktopu**: overenie vypnutia GPU akcelerácie pred pripravenosťou Electronu na Windows a zachovania predvoleného vykresľovania na Linux/macOS (`test/desktop-startup.test.js`).
 
 ### Opravené
-- **Načítanie hodnotenia z ČSFD (Admin → Ručná oprava filmu)**: ČSFD od decembra 2026 blokuje automatizované požiadavky bot-ochranou Anubis (proof-of-work výzva "Uisťujeme sa, že nie si robot!") namiesto samotnej stránky filmu, takže sťahovanie hodnotenia vždy zlyhalo. Server (`api/csfd.js`) teraz túto výzvu vyrieši sám (rovnaký SHA-256 proof-of-work ako klientsky skript ČSFD) a až potom stiahne skutočnú stránku filmu.
-- **Poradie ikon v navigácii**: Hromadný výber, Kopírovanie a Vytvor zoznam presunuté na koniec lišty (za Dekádový prehľad), aby boli bežné prehliadacie funkcie (Obľúbené, Watchlist, Videné, Náhodný film, Štatistiky, Filmová mapa, Časová os, Dekádový prehľad) pokope na začiatku.
+- **Orezané riadky na domovskej obrazovke**: Pokračovať v sledovaní a Naposledy pridané sa zobrazujú celé a posúvajú sa spolu s knižnicou.
+- **Bočná lišta na TV a notebookoch**: všetkých 12 položiek sa zmestí aj na výšku 720 px.
+- **Ovládač na TV**: Filmová mapa, Časová os a Dekádový prehľad sa dajú ovládať šípkami; detail filmu začína na tlačidle Prehrať.
+- **Filmová mapa**: krajiny uložené raz kódom a raz názvom (US / United States) sú zlúčené, z 53 položiek je 42; rovnako vo filtri krajín.
+- **Opakované akcie v mape, časovej osi a dekádach**: každé ďalšie otvorenie pridávalo ďalšiu reakciu na kliknutie, teraz je vždy jedna.
+- **Zbytočné sťahovanie plagátov**: offline cache už pri každom zobrazení nesťahuje znovu plagáty, ktoré má uložené.
+- **Čitateľnosť skinov**: žánre, hodnotenia, šípka späť a aktívna položka majú dostatočný kontrast vo všetkých šiestich skinoch; Crimson a Linen majú jemne upravený odtieň. Farba systémovej lišty sleduje skin.
+- **Diakritika**: doplnená v tlačidlách, nadpisoch a hláseniach.
+- **Načítanie hodnotenia z ČSFD (Admin → Ručná oprava filmu)**: ČSFD blokuje automatizované požiadavky (zistené v decembri 2026) bot-ochranou Anubis (proof-of-work výzva "Uisťujeme sa, že nie si robot!") namiesto samotnej stránky filmu, takže sťahovanie hodnotenia vždy zlyhalo. Server (`api/csfd.js`) teraz túto výzvu vyrieši sám (rovnaký SHA-256 proof-of-work ako klientsky skript ČSFD) a až potom stiahne skutočnú stránku filmu.
+- **Poradie ikon v navigácii**: Náhodný film je hneď za Knižnicou a Hromadný výber, Kopírovanie a Vytvor zoznam sú na konci za Dekádovým prehľadom.
 - **Aktualizácia z EMDB (chýbajúce filmy)**: oprava parsovania `index.html` z EMDB ZIP exportu — ten môže uvádzať rovnaký katalóg v dvoch odlišne formátovaných sekciách, pôvodný regulárny výraz mohol "pretiecť" medzi položkami a spárovať číslo filmu so zlým názvom zo vzdialenejšej sekcie, čím sa film z aktualizácie stratil (napr. "2026 - Bojovník"). Každý `<li>` záznam sa teraz spracuje ako samostatný ohraničený blok (`parseEmdbIndexThumbnails` v `src/lib/parse.js`), overené na reálnom exporte aj novými testami.
 - **GitHub synchronizácia (2026-12-02)**: verejné dáta sa načítavajú bez tokenu cez raw GitHub. Odmietnutý token už neblokuje čítanie; nový token sa aktivuje až po kontrole prístupu k repozitáru, chybné nahradenie zachová predchádzajúci token. HTTP 401, 403 a limity majú odlíšené hlásenia; odmietnutý zápis pozastaví auto-push a zachová lokálne zmeny.
 - **Zvislá TV navigácia**: výber smeru používa aj hranice a prekrytie prvkov namiesto samotných stredov, vrátane širokého tlačidla Prehráť v detaile. Oneskorený autofocus nepreberá platný fokus a neotvára už zavretý panel.

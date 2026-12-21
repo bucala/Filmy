@@ -48,6 +48,12 @@ export function tmdbSrcset(url) {
   return [92, 154, 185, 342, 500].map(function (w) { return base + 'w' + w + path + ' ' + w + 'w'; }).join(', ');
 }
 
+export function tmdbBackdropSrcset(url) {
+  var m = /^(https:\/\/image\.tmdb\.org\/t\/p\/)w\d+(\/.+)$/.exec(url || '');
+  if (!m) return '';
+  return [780, 1280].map(function (w) { return m[1] + 'w' + w + m[2] + ' ' + w + 'w'; }).join(', ');
+}
+
 export function normalizeSlashes(s) {
   return s.replace(/\\/g, '/').replace(/\/{2,}/g, '/');
 }
