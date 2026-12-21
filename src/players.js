@@ -196,14 +196,14 @@ S.copyMoviePath = function copyMoviePath(id) {
   if (!m) return;
   var path = S.getMoviePath(m);
   
+  var showPath = function() {
+    S.promptDialog('Cesta k súboru', { value: path, readOnly: true, ok: 'Zavrieť', cancel: '' });
+  };
   if (navigator.clipboard) {
     navigator.clipboard.writeText(path).then(function() {
       S.toast('Cesta skopírovaná (' + (S.pathMode==='smb'?'Sieťová':'Lokálna') + '): ' + path);
-    });
-  } else {
-    // Fallback
-    prompt('Cesta k súboru:', path);
-  }
+    }, showPath);
+  } else showPath();
 };
 
 /* ── Embedded MPC overlay (Windows desktop only) ─────────────────────

@@ -206,12 +206,20 @@ S.ghPull = function ghPull(options) {
     return Promise.resolve(false);
   }
   var pullRevision = S.getSyncRevision();
-  if (pullRevision && !(options && options.manual === true && confirm(
-    'Lokálne zmeny ešte nie sú uložené na GitHub.\n\nNačítanie ich nahradí verziou z GitHubu. ' +
-    'Ak ich chceš zachovať, zruš načítanie a použi Uložiť na GitHub alebo Export JSON.\n\nNaozaj nahradiť lokálne dáta?'
-  ))) {
-    S.ghSetStatus('Lokálne zmeny čakajú na uloženie. Najprv ich ulož na GitHub; načítanie ich neprepíše.', 'err');
-    return Promise.resolve(false);
+  if (pullRevision && !(options && options.confirmedRevision === pullRevision)) {
+    var keep = function () {
+      S.ghSetStatus('Lokálne zmeny čakajú na uloženie. Najprv ich ulož na GitHub; načítanie ich neprepíše.', 'err');
+      return false;
+    };
+    if (!options || options.manual !== true) return Promise.resolve(keep());
+    return S.confirmDialog(
+      'Lokálne zmeny ešte nie sú uložené na GitHub a načítanie ich nahradí. ' +
+      'Ak ich chceš zachovať, zruš načítanie a použi Uložiť na GitHub alebo Export JSON.',
+      { title: 'Nahradiť lokálne dáta verziou z GitHubu?', ok: 'Nahradiť', danger: true }
+    ).then(function (confirmed) {
+      // The answer covers only the changes that existed when it was asked.
+      return confirmed ? S.ghPull({ confirmedRevision: pullRevision }) : keep();
+    });
   }
   S._ghPullRunning = true;
   var pullEpoch = S._syncEpoch;

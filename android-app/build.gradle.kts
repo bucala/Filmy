@@ -120,6 +120,7 @@ val syncWebAssets = tasks.register<Sync>("syncWebAssets") {
         include(webAssetFiles)
         // ES module entry + split modules + pure libs (path preserved → web/src/**)
         include("src/**/*.js")
+        include("fonts/*")
     }
 }
 

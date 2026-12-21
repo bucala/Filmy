@@ -71,8 +71,8 @@ beforeEach(() => {
     createElement: () => { const link = node(); links.push(link); return link; }
   });
   vi.stubGlobal('window', {});
-  vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
   Object.assign(S, ui, {
+    confirmDialog: vi.fn().mockResolvedValue(true),
     PK: 'mdb_prefs', THEME_KEY: 'mdb_theme1', ACCENT_KEY: 'mdb_accent',
     APP_VERSION: 'test', prefs: settings.preferences, ratingSource: settings.ratingSource,
     RATING_LABELS: { csfd: 'ČSFD', tmdb: 'TMDb', imdb: 'IMDb' },
@@ -123,11 +123,11 @@ describe('settings export/import integration', () => {
     expect(storage.writes).toEqual([]);
     expectMoviesUnchanged();
   });
-  it('ignores a token in a legacy settings backup without replacing the verified tab credential', () => {
+  it('ignores a token in a legacy settings backup without replacing the verified tab credential', async () => {
     S.ghToken = 'verified-session';
     const legacy = JSON.parse(content(settingsFixture()));
     legacy.settings.githubToken = 'unverified-legacy-token';
-    expect(S.importSettingsText(JSON.stringify(legacy))).toBe(true);
+    expect(await S.importSettingsText(JSON.stringify(legacy))).toBe(true);
     expect(S.ghToken).toBe('verified-session');
     expect(storage.getItem('mdb_gh_token')).toBeNull();
     expectMoviesUnchanged();
@@ -153,7 +153,7 @@ describe('settings export/import integration', () => {
     S.hasNativeAppBridge.mockReturnValue(true);
     S.nativeAppRequest.mockResolvedValue({ ok: true });
     expect(await S.exportSettingsFile()).toBe(true);
-    expect(globalThis.confirm).toHaveBeenCalledWith(expect.stringContaining('bez šifrovania'));
+    expect(S.confirmDialog).toHaveBeenCalledWith(expect.stringContaining('bez šifrovania'), expect.anything());
     const [action, payload] = S.nativeAppRequest.mock.calls[0];
     expect(action).toBe('saveSettings');
     expect(payload.filename).toMatch(/^filmy-nastavenia-\d{4}-\d{2}-\d{2}\.json$/);
@@ -179,14 +179,14 @@ describe('settings export/import integration', () => {
   });
 
   it('does not export when the credential warning is declined', async () => {
-    globalThis.confirm.mockReturnValue(false);
+    S.confirmDialog.mockResolvedValue(false);
     expect(await S.exportSettingsFile()).toBe(false);
     expect(S.nativeAppRequest).not.toHaveBeenCalled();
     expect(links).toHaveLength(0);
     expect(storage.writes).toEqual([]);
   });
 
-  it('imports appearance, layout, sources, API keys and runtime player settings without a reload or sync', () => {
+  it('imports appearance, layout, sources, API keys and runtime player settings without a reload or sync', async () => {
     const settings = settingsFixture({
       preferences: { view: 'list', sort: 'title', sortDir: 'desc', showRecent: false, autoPush: true },
       ratingSource: 'imdb', androidPlayer: 'vlc', portableMode: 'mpc',
@@ -194,7 +194,7 @@ describe('settings export/import integration', () => {
     });
     S.autoPushTimer = setTimeout(() => S.ghPush(), 500);
     S._autoPullTimer = setTimeout(() => S.ghPull(), 500);
-    expect(S.importSettingsText(content(settings))).toBe(true);
+    expect(await S.importSettingsText(content(settings))).toBe(true);
     vi.advanceTimersByTime(1000);
     expect(S.prefs).toEqual(settings.preferences);
     expect(S.grid).toBe(false); expect(S.posterWall).toBe(false);
@@ -213,22 +213,22 @@ describe('settings export/import integration', () => {
     expectMoviesUnchanged();
   });
 
-  it('validates before confirmation and leaves runtime and storage untouched on an invalid film backup', () => {
+  it('validates before confirmation and leaves runtime and storage untouched on an invalid film backup', async () => {
     const original = new Map(storage.values);
-    expect(() => S.importSettingsText('{"movies":[]}')).toThrow('platné nastavenia');
-    expect(globalThis.confirm).not.toHaveBeenCalled();
+    await expect(S.importSettingsText('{"movies":[]}')).rejects.toThrow('platné nastavenia');
+    expect(S.confirmDialog).not.toHaveBeenCalled();
     expect(storage.values).toEqual(original);
     expectMoviesUnchanged();
   });
 
-  it('does not change anything if the import confirmation is declined or storage fails', () => {
+  it('does not change anything if the import confirmation is declined or storage fails', async () => {
     const original = new Map(storage.values);
-    globalThis.confirm.mockReturnValue(false);
-    expect(S.importSettingsText(content(settingsFixture({ theme: 'dark' })))).toBe(false);
+    S.confirmDialog.mockResolvedValue(false);
+    expect(await S.importSettingsText(content(settingsFixture({ theme: 'dark' })))).toBe(false);
     expect(storage.values).toEqual(original);
-    globalThis.confirm.mockReturnValue(true);
+    S.confirmDialog.mockResolvedValue(true);
     vi.spyOn(storage, 'setItem').mockImplementationOnce(() => { throw new Error('Disk full'); });
-    expect(() => S.importSettingsText(content(settingsFixture({ theme: 'dark' })))).toThrow('nepodarilo uložiť');
+    await expect(S.importSettingsText(content(settingsFixture({ theme: 'dark' })))).rejects.toThrow('nepodarilo uložiť');
     expect(S.applyFilters).not.toHaveBeenCalled();
     expect(storage.values).toEqual(original);
     expectMoviesUnchanged();
@@ -252,7 +252,7 @@ describe('settings export/import integration', () => {
     S.nativeAppRequest.mockResolvedValue({ ok: false, cancelled: true });
     expect(await S.chooseSettingsFile()).toBe(false);
     expect(await S.exportSettingsFile()).toBe(false);
-    expect(globalThis.confirm).toHaveBeenCalledTimes(1); // Only the export warning.
+    expect(S.confirmDialog).toHaveBeenCalledTimes(1); // Only the export warning.
     expect(nodes.get('saveAllSt').textContent).toContain('zrušené');
     S.nativeAppRequest.mockRejectedValue(new Error('Systémový výber nie je dostupný.'));
     expect(await S.chooseSettingsFile()).toBe(false);

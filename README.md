@@ -24,6 +24,21 @@
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green?style=flat-square">
 </p>
 
+<p align="center">
+  <a href="#ukážky">Ukážky</a> ·
+  <a href="#čo-je-nové">Čo je nové</a> ·
+  <a href="#prehľad-funkcií">Funkcie</a> ·
+  <a href="#témy">Témy</a> ·
+  <a href="#platformy">Platformy</a> ·
+  <a href="#nastavenia">Nastavenia</a> ·
+  <a href="#vývoj">Vývoj</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/kniznica.webp" width="100%" alt="Knižnica filmov na počítači: bočná lišta, naposledy pridané filmy a karty s plagátmi">
+</p>
+
 ---
 
 ## Rýchly štart
@@ -35,6 +50,51 @@
 ```
 
 > **Offline:** po úspešnom prvom načítaní a aktivácii Service Workera funguje knižnica aj vyhľadávanie bez internetu. Postery sú dostupné, ak už boli načítané a zostali v cache. Sync, nové metadáta a trailery vyžadujú internet.
+
+---
+
+## Ukážky
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/detail.webp" alt="Detail filmu s pozadím, hodnoteniami a tlačidlom Prehrať"><br><sub><b>Detail filmu</b>: hodnotenia, prehrávanie, trailer a údaje o filme</sub></td>
+<td width="50%"><img src="docs/images/posterwall.webp" alt="Stena plagátov"><br><sub><b>Posterwall</b>: stena plagátov</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/statistiky.webp" alt="Štatistiky knižnice s grafmi podľa dekád, žánrov a režisérov"><br><sub><b>Štatistiky</b>: dekády, žánre a režiséri</sub></td>
+<td><img src="docs/images/mapa.webp" alt="Filmová mapa so slovenskými názvami krajín a vlajkami"><br><sub><b>Filmová mapa</b>: krajiny po slovensky a s vlajkami</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/filter.webp" alt="Pokročilý filter s vybraným žánrom Horor"><br><sub><b>Pokročilý filter</b>: rok, hodnotenie, krajina, tag a žánre</sub></td>
+<td><img src="docs/images/dialog.webp" alt="Potvrdenie odstránenia dvoch vybraných filmov"><br><sub><b>Hromadný výber</b>: potvrdenie s počtom a názvami filmov</sub></td>
+</tr>
+</table>
+
+### Mobil
+
+<p align="center">
+  <img src="docs/images/mobil-kniznica.webp" width="30%" alt="Knižnica na mobile so spodnou lištou">
+  <img src="docs/images/mobil-detail.webp" width="30%" alt="Detail filmu na mobile">
+  <img src="docs/images/mobil-statistiky.webp" width="30%" alt="Štatistiky na mobile">
+</p>
+
+### TV
+
+<p align="center">
+  <img src="docs/images/tv.webp" width="85%" alt="TV rozloženie s filmom označeným ovládačom">
+</p>
+
+---
+
+## Čo je nové
+
+- **Nový vzhľad** detailu filmu, štatistík, mobilnej lišty a TV rozloženia
+- **Vlastné dialógy**, ktoré sa dajú ovládať aj TV ovládačom
+- **Hromadný výber** všetkých nájdených filmov naraz
+- **Krajiny po slovensky** a s vlajkami, žánre bez zdvojených názvov
+- **Písmo a vlajky priamo v aplikácii**, rovnaký vzhľad aj offline
+
+Úplný zoznam zmien je v **[CHANGELOG.md](CHANGELOG.md)**, posledné záznamy nájdeš aj v aplikácii v **Nastavenia → About**.
 
 ---
 
@@ -70,7 +130,7 @@
 - **Presné zhody najprv**: názov, režisér, rok, žánre a vlastné tagy v aktuálne filtrovanej kolekcii
 - **Fuzzy search** (Fuse.js): ak chýbajú presné zhody, hľadá aj v opise filmu
 - **Odozva pri písaní**: 180 ms debounce, Enter hľadá okamžite, vymazanie/reset ruší čakajúcu úlohu; podpora IME zadávania
-- **Pokročilý filter** — rok, min. hodnotenie, krajina, žánre, tagy
+- **Pokročilý filter** — rok, min. hodnotenie, krajina, žánre, tagy; rôzne zápisy žánru (Horor/Horror, Scifi/Science Fiction) sú jeden žáner
 - **Radenie** — číslo, rok, názov (A→Z), hodnotenie (%), dĺžka
 - **Náhodný film** — jedno kliknutie na náhodný výber
 - **Dekádový prehľad** — filmy zoskupené podľa dekád
@@ -93,7 +153,7 @@
 
 - Kompaktná hlavička na obrazovkách do **700 px** má dva riadky: vyhľadávanie vedľa inštalácie/nastavení a posúvateľné navigačné ikony vedľa radenia, filtra a zobrazenia. Opakovaný názov pri logu a pomocná veta pod názvom kolekcie sú odstránené na všetkých platformách; samostatný riadok s názvom kolekcie, počtom filmov a názvom zobrazenia je tiež odstránený, takže filmy začínajú priamo pod ovládaním. Reset vyhľadávania a filtrov zostáva dostupný cez ikonu knižnice a tlačidlo pri prázdnych výsledkoch.
 - Windows Electron používa **softvérové vykresľovanie rozhrania** ako opatrenie proti blikaniu pri GPU vykresľovaní na monitoroch s vysokou frekvenciou/VRR (G-Sync, napr. 180 Hz). Účinok treba overiť na konkrétnom zariadení; softvérové vykresľovanie môže zvýšiť záťaž CPU. MPC/VLC si zachováva vlastné vykresľovanie videa. Aktualizácia vyžaduje nový desktop build, nestačí obnoviť webovú stránku.
-- Všetky tri zobrazenia zachovávajú šesť tém, klávesové/TV ovládanie a hromadný výber. **Označiť zobrazené** zahŕňa iba aktuálne vykreslené karty.
+- Všetky tri zobrazenia zachovávajú šesť tém, klávesové/TV ovládanie a hromadný výber. **Vybrať všetky nájdené** označí celý výsledok hľadania a filtrov, aj karty, ktoré ešte nie sú načítané.
 - Karty v zozname, grid aj posterwall zobrazujú pod režisérom prvých **troch hercov**, ak sú dostupní.
 - Filmy sa vykresľujú po **24 kartách** cez `requestAnimationFrame`; vysoká obrazovka sa doplní automaticky. Domovské riadky sa neprestavujú pri každom filtrovaní.
 - Presné vyhľadávanie nevytvára Fuse index. Fuzzy vyhľadávanie používa jeden lenivo vytvorený index a cache posledných **8 dopytov** zdieľanú medzi filtrami; úprava databázy cache zneplatní.
@@ -143,7 +203,7 @@ Pre **Portable** režim: stiahni `.reg` a `.bat` z nastavení → ulož do `W:\P
 | **Auto-sync** | Automatický pull pri štarte + plánovaný auto-push |
 | **Export** | CSV · JSON · HTML (baked-in dáta) · kolážové PNG |
 | **Import** | ZIP (EMDB, vrátane oboch formátov zoznamu filmov v `index.html`) · PDF fallback · JSON restore |
-| **Hromadný výber** | Výber filmov vo všetkých troch zobrazeniach, označenie zobrazených kariet a hromadné akcie |
+| **Hromadný výber** | Výber filmov vo všetkých troch zobrazeniach, označenie všetkých nájdených filmov a hromadné akcie |
 | **Rýchle pridanie** | Pridaj film priamo cez TMDB z nastavení |
 | **Záloha nastavení** | Samostatný JSON iba s konfiguráciou aplikácie, bez filmov, kolekcií a metadát |
 
@@ -280,13 +340,17 @@ musí byť dostupná, aby modul vedel uviesť skutočný celkový počet bajtov.
 
 ## Témy
 
+<p align="center">
+  <img src="docs/images/temy.webp" width="100%" alt="Šesť tém: Dark, Slate, Crimson, Forest, Linen a Paper">
+</p>
+
 <table>
 <tr>
 <td align="center"><img src="https://img.shields.io/badge/●-0a0a0f?style=flat-square" width="12"> <b>Dark</b><br><sub><img src="https://img.shields.io/badge/accent-d4a943?style=flat-square&logoColor=white" height="14"></sub></td>
 <td align="center"><img src="https://img.shields.io/badge/●-1a1e2e?style=flat-square" width="12"> <b>Slate</b><br><sub><img src="https://img.shields.io/badge/accent-5aabff?style=flat-square&logoColor=white" height="14"></sub></td>
-<td align="center"><img src="https://img.shields.io/badge/●-1a0a0a?style=flat-square" width="12"> <b>Crimson</b><br><sub><img src="https://img.shields.io/badge/accent-e85555?style=flat-square&logoColor=white" height="14"></sub></td>
+<td align="center"><img src="https://img.shields.io/badge/●-1a0a0a?style=flat-square" width="12"> <b>Crimson</b><br><sub><img src="https://img.shields.io/badge/accent-ee6262?style=flat-square&logoColor=white" height="14"></sub></td>
 <td align="center"><img src="https://img.shields.io/badge/●-0a1a0a?style=flat-square" width="12"> <b>Forest</b><br><sub><img src="https://img.shields.io/badge/accent-6ac840?style=flat-square&logoColor=white" height="14"></sub></td>
-<td align="center"><img src="https://img.shields.io/badge/●-f5f0e6?style=flat-square" width="12"> <b>Linen</b><br><sub><img src="https://img.shields.io/badge/accent-7a5c18?style=flat-square&logoColor=white" height="14"></sub></td>
+<td align="center"><img src="https://img.shields.io/badge/●-f5f0e6?style=flat-square" width="12"> <b>Linen</b><br><sub><img src="https://img.shields.io/badge/accent-725515?style=flat-square&logoColor=white" height="14"></sub></td>
 <td align="center"><img src="https://img.shields.io/badge/●-f0f4f8?style=flat-square" width="12"> <b>Paper</b><br><sub><img src="https://img.shields.io/badge/accent-1a4e7c?style=flat-square&logoColor=white" height="14"></sub></td>
 <td align="center"><img src="https://img.shields.io/badge/●-auto?style=flat-square" width="12"> <b>Auto</b><br><sub>systémová</sub></td>
 </tr>
@@ -386,11 +450,15 @@ Filmy/
 │   ├── settings-transfer.js Export/import výlučne nastavení
 │   ├── platform.js          Overená komunikácia s natívnym Android shellom
 │   ├── players.js           Prehrávanie a cesty k filmom
+│   ├── dialog.js            Vlastné potvrdenia a zadanie textu
 │   ├── tv.js                Navigácia diaľkovým ovládačom
 │   ├── copy.js              Kopírovanie: výber, prenosová fronta, platformové adaptéry a import zoznamu
 │   ├── list.js               "Vytvor zoznam": vlastný výber, export zoznamu a uvítacie okno (web)
 │   └── lib/                 Čisté, testovateľné helpery
 │       ├── browse.js         Vyhľadávanie, cache, debounce a stránkovanie
+│       ├── genres.js         Jednotné názvy žánrov z EMDB a TMDB
+│       ├── countries.js      Slovenské názvy krajín a vlajky
+│       ├── visual.js         Farby, grafy a úsporný režim efektov
 │       ├── library.js        Trvalé uloženie, identity filmov a TMDB metadáta
 │       ├── copy.js           Bezpečné názvy a meranie rýchlosti/ETA
 │       ├── copy-web.js       Streamovanie medzi povolenými priečinkami webu
@@ -399,6 +467,8 @@ Filmy/
 │       ├── preferences.js    Predvolené preferencie a zdroj hodnotení
 │       ├── changelog.js      Parsovanie a render posledných záznamov pre About
 │       └── …                Text, parsovanie, cesty, navigácia a sync
+├── fonts/                   Písmo Roboto, vlajky a ich licencie
+├── docs/images/             Obrázky pre README
 ├── test/                    Vitest unit testy
 ├── portable-handler.js      Portable prehrávač modul
 ├── data.js                  Vložená databáza pre prvé načítanie
@@ -440,6 +510,7 @@ Filmy/
 | Technológia | Použitie |
 |-------------|----------|
 | **Vanilla JS** | Žiadny framework, natívne ES moduly a zdieľaný namespace `S` |
+| **Roboto, Twemoji** | Písmo a vlajky priložené v `fonts/`, dostupné aj offline |
 | **Fuse.js** | Lenivo vytvorený fuzzy index a cache dopytov |
 | **Vitest / ESLint** | Unit testy čistých helperov a kontrola kódu |
 | **PDF.js** | PDF import fallback |

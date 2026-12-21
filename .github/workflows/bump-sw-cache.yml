@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/**/*.js'
       - 'style.css'
+      - 'fonts/**'
       - 'index.html'
       - 'data.js'
       - 'sw.js'

@@ -35,9 +35,16 @@
   }
 }
 
+/* Self-hosted so the app looks the same offline; see fonts/README.md. */
+@font-face{font-family:'Roboto';font-weight:100 900;font-display:swap;src:url(fonts/roboto-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Roboto';font-weight:100 900;font-display:swap;src:url(fonts/roboto-latin-wght-normal.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Windows has no flag emoji. Downloaded only when a flag is on screen. */
+@font-face{font-family:'Filmy Flags';font-display:swap;src:url(fonts/twemoji-flags.woff2) format('woff2');unicode-range:U+1F1E6-1F1FF}
 :root{
   /* ── Typography — Material 3 · Roboto everywhere ── */
-  --font:'Roboto','Roboto Flex',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font:'Filmy Flags','Roboto','Roboto Flex',system-ui,-apple-system,'Segoe UI',sans-serif;
   --font-display:var(--font);
   /* single typeface everywhere; tabular numerals keep numbers aligned */
   --font-mono:var(--font);
@@ -1591,7 +1598,7 @@ html.tv .cpost-wrap .cpost-play{opacity:1;transform:none}
 .fp-genre-chip{display:inline-flex;align-items:center}
 
 /* ── Map, timeline, decades ── */
-.map-panel{padding-top:12px}
+.map-panel,.dup-panel{padding-top:12px}
 .map-panel,.timeline-panel,.decade-panel{border:1px solid var(--border);border-radius:20px}
 .map-country{padding:12px 14px;border-radius:14px}
 .map-body{flex:1;min-width:0}
@@ -1667,6 +1674,18 @@ html.tv .cpost-wrap .cpost-play{opacity:1;transform:none}
   .det-hero{min-height:300px}
   .det-inset{width:140px;height:210px}
 }
+
+/* ── Dialogs (confirm, prompt) ── */
+.dlg{margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--border2);border-radius:20px;background:var(--surface-2);color:var(--text);box-shadow:var(--el4);overflow:auto}
+.dlg::backdrop{background:rgba(0,0,0,.66)}
+.dlg form{padding:24px}
+.dlg h2{font:600 19px/1.35 var(--font);overflow-wrap:anywhere}
+.dlg p{margin-top:12px;color:var(--text2);font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.dlg-input{width:100%;min-height:46px;margin-top:16px;font-size:16px}
+.dlg-btns{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:24px}
+.dlg-btns .copy-btn{min-width:104px;font-size:14px}
+.dlg-ok.danger{background:#b3261e;border-color:#b3261e;color:#fff}
+@media(max-width:480px){.dlg-btns .copy-btn{flex:1}}
 
 /* ── TV: a ring that reads from the sofa, without moving focus geometry ── */
 html.tv :focus{outline-width:3px;box-shadow:var(--glow)}

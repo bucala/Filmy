@@ -1,5 +1,6 @@
 /* AUTO-SPLIT from app.js. Shared state/functions live on the S namespace. */
 import { S } from './state.js';
+import { movieGenres } from './lib/genres.js';
 import { esc, removeDiacritics, buildMovieFilename, levenshtein } from './lib/text.js';
 import { parseEMDB, parseEmdbCsv, parseEmdbIndexThumbnails } from './lib/parse.js';
 import { parseChangelogSections, changelogBodyToHtml } from './lib/changelog.js';
@@ -575,7 +576,7 @@ S.handleFile = function handleFile(){
 };
 
 S.exportHtml = function exportHtml(){
-  if(!Object.keys(S.liveCache).length){S.toast("Najprv nacitaj data!");return;}
+  if(!Object.keys(S.liveCache).length){S.toast("Najprv načítaj dáta!");return;}
   S.toast("Generujem HTML...");
   setTimeout(function(){
     var html=document.documentElement.outerHTML;
@@ -587,18 +588,18 @@ S.exportHtml = function exportHtml(){
     a.download="MarcelovaFilmovaDatabaza_"+new Date().toISOString().slice(0,10)+".html";
     document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(url);a.remove();},1000);
-    S.toast("HTML subor stahnuty!");
+    S.toast("HTML súbor stiahnutý!");
   },200);
 };
 
-S.clearLiveData = function clearLiveData(){
-  if(!confirm("Vymazat vsetky nacitane hodnotenia a trailery?"))return;
+S.clearLiveData = async function clearLiveData(){
+  if(!await S.confirmDialog('Hodnotenia a trailery sa dajú znova načítať z TMDB.',{title:'Vymazať načítané hodnotenia a trailery?',ok:'Vymazať',danger:true}))return;
   S.liveCache={};try{localStorage.removeItem(S.LK);}catch(e){}
-  S.renderList(S.filt);S.openSett();S.toast("Nacitane data vymazane.");
+  S.renderList(S.filt);S.openSett();S.toast("Načítané dáta vymazané.");
 };
 
-S.clearAllData = function clearAllData(){
-  if(!confirm('Vymazať VŠETKO?\n\nPOZOR: Ak vymažeš aj cache prehliadača, dáta sa obnovia z HTML súboru. Pre trvalé vymazanie použi GitHub Sync alebo exportuj prázdny HTML.'))return;
+S.clearAllData = async function clearAllData(){
+  if(!await S.confirmDialog('Ak vymažeš aj cache prehliadača, dáta sa obnovia z HTML súboru. Pre trvalé vymazanie použi GitHub Sync alebo exportuj prázdny HTML.',{title:'Vymazať celú databázu?',ok:'Vymazať všetko',danger:true}))return;
   try{
     S.safeSave(S.SK,JSON.stringify([]));
     localStorage.removeItem(S.FK);
@@ -620,11 +621,13 @@ S.clearAllData = function clearAllData(){
   var ls=document.getElementById('loadSt');if(ls)ls.style.display='none';
   S.toast('Databáza vymazaná.');
   // Offer persistent solution after short delay
-  setTimeout(function(){
+  setTimeout(async function(){
     var msg=S.ghToken
-      ?'Pre trvalé vymazanie (aj po cache clear) ulož prázdnu DB na GitHub. Uložiť teraz?'
-      :'Pre trvalé vymazanie exportuj prázdny HTML a nahraj ho na server. Exportovať teraz?';
-    if(confirm(msg)){S.ghToken?S.ghPush():S.exportHtml();}
+      ?'Inak sa filmy pri ďalšom načítaní z GitHubu vrátia.'
+      :'Prázdny HTML súbor potom nahraj na server.';
+    if(await S.confirmDialog(msg,S.ghToken
+      ?{title:'Uložiť prázdnu databázu na GitHub?',ok:'Uložiť',danger:true}
+      :{title:'Exportovať prázdny HTML?',ok:'Exportovať'})){S.ghToken?S.ghPush():S.exportHtml();}
   },500);
 };
 
@@ -899,7 +902,7 @@ S.matchFetchFull = function matchFetchFull(tmdbId){
     }).catch(function(){document.getElementById('matchStatus').textContent='Chyba načítavania.';});
 };
 
-S.matchApply = function matchApply(){
+S.matchApply = async function matchApply(){
   if(!S.matchPendingData||!S.matchMovieId)return;
   var m=S.all.find(function(x){return x.id===S.matchMovieId;});if(!m)return;
   var d=S.matchPendingData;
@@ -907,13 +910,12 @@ S.matchApply = function matchApply(){
   if(d.director&&m.director&&m.director!==d.director) changes.push('Réžia: "'+m.director+'" → "'+d.director+'"');
   if(d.description&&m.description&&m.description!==d.description) changes.push('Popis: prepísaný ('+d.description.length+' znakov)');
   if(d.cast&&m.cast&&m.cast!==d.cast) changes.push('Obsadenie: prepísané');
-  if(d.genres&&d.genres.length&&m.genres&&m.genres.join(',')!==d.genres.join(',')) changes.push('Žánre: '+m.genres.join(', ')+' → '+d.genres.join(', '));
+  if(d.genres&&d.genres.length&&m.genres&&movieGenres(m).join(',')!==movieGenres(d).join(',')) changes.push('Žánre: '+movieGenres(m).join(', ')+' → '+movieGenres(d).join(', '));
   if(d.country&&m.country&&m.country!==d.country) changes.push('Krajina: "'+m.country+'" → "'+d.country+'"');
   if(d.duration&&m.duration&&m.duration!==d.duration) changes.push('Dĺžka: '+m.duration+' → '+d.duration);
 
   if(changes.length>0){
-    var msg='Nasledujúce polia budú prepísané:\n\n'+changes.join('\n')+'\n\nPokračovať?';
-    if(!confirm(msg)) return;
+    if(!await S.confirmDialog(changes.join('\n'),{title:'Prepísať tieto údaje?',ok:'Prepísať'})) return;
   }
 
   if(d.posterUrl)m.poster_thumb=d.posterUrl;
