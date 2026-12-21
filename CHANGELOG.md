@@ -78,9 +78,10 @@ Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/).
 - **Android výkon** — debounce vyhľadávania (180 ms) a nižšia `PAGE_SIZE` (40 → 24) pre plynulejší chod na slabších zariadeniach
 - **Vyhľadávanie a fokus**: dokončenie IME zadávania spustí vyhľadávanie, Enter ho vykoná okamžite a vymazanie/reset zruší čakajúcu úlohu; návrat z detailu aj prázdna kolekcia zachovajú použiteľný fokus
 - **Posterwall a svetlé témy**: opravené prekrývanie riadkov plagátov na úzkych obrazovkách a zvýšený kontrast tlmeného textu v témach Linen a Paper
-- **Hromadný výber a filtre**: stav výberu sa zachová pri prekreslení, tlačidlá oznamujú svoj stav a označenie všetkých jasne zahŕňa iba zobrazené filmy
+- **Hromadný výber a filtre**: stav výberu sa zachová pri prekreslení a tlačidlá oznamujú svoj stav
 
 ### Zmenené
+- **README s obrázkami**: ukážky knižnice, detailu, štatistík, mapy, filtra, mobilu, TV a všetkých šiestich tém, prehľad noviniek a odkazy na jednotlivé časti.
 - **Token na zápis**: používa sa iba v aktuálnej karte (`sessionStorage`, pri jeho nedostupnosti iba pamäť); pôvodný token z `localStorage` sa odstráni a treba ho znova zadať. Token sa neexportuje a staršie zálohy ho pri importe neaktivujú. Prázdne pole + OK token vymaže. Čítanie využíva HTTP cache namiesto ručne posielaných API ETags.
 - **Predvolené hodnotenia ČSFD**: nové alebo neplatné preferencie používajú ČSFD; existujúca platná voľba TMDB/IMDb/ČSFD sa neprepisuje.
 - **Tlačidlá nastavení**: pôvodné Uložiť všetky nastavenia nahradené uložením do súboru a pridané načítanie zo súboru; filmové exporty/importy zostávajú oddelené.
