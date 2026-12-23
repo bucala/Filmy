@@ -421,13 +421,31 @@
     </div>
 
     <div class="sett-grp">
-    <div class="sett-grp-title">Import ČSFD</div>
-    <button class="sett-btn secondary" id="settBtnImportCsfd">
-      <span class="sett-btn-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
-      <span class="sett-btn-label">Importovať ČSFD linky (CSV)</span>
+    <div class="sett-grp-title">Párovanie s ČSFD</div>
+    <div class="sett-btn-hint">Vyber filmy, stiahni ich a nahraj do párovača. Balíček, ktorý z neho stiahneš, vráť cez Import ČSFD.</div>
+    <div class="sett-toggle" id="csfdScope" role="group" aria-label="Ktoré filmy exportovať" style="margin-top:8px">
+      <button type="button" class="ttab" data-scope="missing">Bez ČSFD <b></b></button>
+      <button type="button" class="ttab" data-scope="shown">Podľa filtra <b></b></button>
+      <button type="button" class="ttab" data-scope="all">Všetky <b></b></button>
+    </div>
+    <button class="sett-btn secondary" id="settBtnExportCsfd" style="margin-top:8px">
+      <span class="sett-btn-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+      <span class="sett-btn-label">Export pre párovač</span>
     </button>
-    <div class="sett-btn-hint">Načíta CSV s ČSFD linkami a hodnoteniami. Formát: <code>num,...,čsfdLink,čsfd%</code></div>
-    <div class="sett-key-st" id="csfdImportSt" style="margin-top:4px"></div>
+    <a class="sett-btn secondary" id="csfdOpenMatcher" target="_blank" rel="noopener noreferrer" style="margin-top:6px">
+      <span class="sett-btn-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+      <span class="sett-btn-label">Otvoriť párovač ČSFD</span>
+    </a>
+    <button class="sett-btn success" id="settBtnImportCsfd" style="margin-top:6px">
+      <span class="sett-btn-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+      <span class="sett-btn-label">Import ČSFD</span>
+    </button>
+    <div class="sett-btn-hint">Balíček z párovača alebo staršie CSV či JSON. Pred zápisom uvidíš zoznam zmien a môžeš z neho vyberať.</div>
+    <div class="sett-key-st" id="csfdImportSt" role="status" style="margin-top:4px"></div>
+    <button class="sett-btn secondary hidden" id="settBtnCsfdUndo">
+      <span class="sett-btn-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span>
+      <span class="sett-btn-label">Vrátiť posledný import</span>
+    </button>
     </div>
 
     <div class="sett-grp">

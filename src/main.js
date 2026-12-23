@@ -12,8 +12,8 @@ import './settings-transfer.js';
 import './tv.js';
 import './copy.js';
 import './list.js';
+import './csfd.js';
 import { esc, levenshtein, tmdbSrcset } from './lib/text.js';
-import { parseCsfdPercent, parseCsvLine } from './lib/parse.js';
 import { createDebouncedTask, toggleAll } from './lib/browse.js';
 import { createTmdbEntry, hasTmdbMovie } from './lib/library.js';
 import { countryFlag, movieCountries } from './lib/countries.js';
@@ -608,8 +608,8 @@ S.toast(_modeLabel);
       }
       var m=broken[done];
       delete S.liveCache[m.id];
-      S.doTMDBFetch(m,function(data){
-        if(data){S.liveCache[m.id]=data;fixed++;}
+      S.doTMDBFetch(m,function(data,film){
+        if(data){S.setLiveData(m,data,film);fixed++;}
         else {failed.push(m.title+' ('+m.year+')');}
         done++;
         if(stEl) stEl.textContent='Opravujem... '+done+'/'+broken.length;
@@ -617,157 +617,6 @@ S.toast(_modeLabel);
       },null);
     }
     repairNext();
-  });
-
-  function saveCsfdMatcherUrl(){
-    var inp=document.getElementById('csfdMatcherUrlInp');
-    var val=(inp&&inp.value?inp.value:S.csfdMatcherUrl||S.DEFAULT_CSFD_MATCHER_URL).trim();
-    if(val&&val.indexOf('http')!==0) val='https://'+val;
-    S.csfdMatcherUrl=val||S.DEFAULT_CSFD_MATCHER_URL;
-    localStorage.setItem(S.CSFD_MATCHER_URL_KEY,S.csfdMatcherUrl);
-    var stEl=document.getElementById('csfdImportSt');
-    if(stEl){stEl.textContent='✓ Matcher URL uložená';stEl.className='sett-key-st ok';}
-    S.toast('URL matchera uložená');
-  }
-
-  function openCsfdMatcher(){
-    saveCsfdMatcherUrl();
-    window.open(S.csfdMatcherUrl,'_blank','noopener,noreferrer');
-  }
-
-  function importCsfdMatcherExport(rawText,fileName){
-    var text=String(rawText||'').replace(/^﻿/,'').trim();
-    var rows=/\.json$/i.test(fileName)?parseCsfdMatcherJson(text):parseCsfdMatcherCsv(text);
-    var index=buildCsfdMovieIndex();
-    var links=0,ratings=0,skipped=0;
-
-    rows.forEach(function(item){
-      var movie=findCsfdTargetMovie(item,index);
-      if(!movie){skipped++;return;}
-      if(item.tmdbId&&!movie.tmdbId) movie.tmdbId=parseInt(item.tmdbId)||item.tmdbId;
-      if(item.csfdLink){movie._csfdUrl=item.csfdLink;links++;}
-      var rating=parseCsfdPercent(item.csfdRating||item.rating||item.csfdPercent);
-      if(rating!=null){movie._pctCsfd=rating;ratings++;}
-    });
-
-    if(links>0||ratings>0) S.saveAllData();
-    return {links:links,ratings:ratings,skipped:skipped};
-  }
-
-  function parseCsfdMatcherJson(text){
-    var parsed=JSON.parse(text);
-    var list=Array.isArray(parsed)?parsed:(parsed.rows||parsed.movies||parsed.data||[]);
-    if(!Array.isArray(list)) throw new Error('JSON export neobsahuje pole riadkov.');
-    return list.map(function(item){
-      function pick(){
-        for(var i=0;i<arguments.length;i++){
-          if(arguments[i]!==undefined&&arguments[i]!==null) return arguments[i];
-        }
-        return '';
-      }
-      return {
-        orderNumber:String(pick(item.orderNumber,item.num,item.rowNumber)).trim(),
-        tmdbId:String(pick(item.tmdbId,item.tmdbID,item.tmdb_id)).trim(),
-        title:String(pick(item.title,item.nazov,item['Názov filmu'])).trim(),
-        year:String(pick(item.year,item.rok,item.Rok)).trim(),
-        csfdLink:String(pick(item.csfdLink,item.csfdUrl,item._csfdUrl,item['ČSFD Link'])).trim(),
-        csfdRating:String(pick(item.csfdRating,item._pctCsfd,item['ČSFD Hodnotenie'],item['ČSFD %'])).trim()
-      };
-    });
-  }
-
-  function parseCsfdMatcherCsv(text){
-    var lines=text.split(/\r?\n/).filter(function(l){return l.trim();});
-    if(!lines.length) return [];
-    var first=parseCsvLine(lines[0]).map(function(v){return v.trim().toLowerCase();});
-    var hasHeader=first.some(function(v){return v.indexOf('tmdb')>=0||v.indexOf('čsfd')>=0||v.indexOf('csfd')>=0||v.indexOf('rok')>=0;});
-    var header=hasHeader?first:[];
-    var start=hasHeader?1:0;
-
-    function idx(names,fallback){
-      for(var i=0;i<header.length;i++){
-        for(var n=0;n<names.length;n++){
-          if(header[i].indexOf(names[n])>=0) return i;
-        }
-      }
-      return fallback;
-    }
-
-    var orderIdx=idx(['porad','order','#'],0);
-    var tmdbIdx=idx(['tmdb'],1);
-    var yearIdx=idx(['rok','year'],2);
-    var titleIdx=idx(['názov','nazov','title'],3);
-    var linkIdx=idx(['čsfd link','csfd link','čsfd','csfd'],5);
-    var ratingIdx=idx(['hodnotenie','rating','%'],6);
-
-    return lines.slice(start).map(function(line){
-      var cols=parseCsvLine(line);
-      return {
-        orderNumber:(cols[orderIdx]||'').trim(),
-        tmdbId:(cols[tmdbIdx]||'').trim(),
-        year:(cols[yearIdx]||'').trim(),
-        title:(cols[titleIdx]||'').trim(),
-        csfdLink:(cols[linkIdx]||'').trim(),
-        csfdRating:(cols[ratingIdx]||'').trim()
-      };
-    }).filter(function(item){return item.tmdbId||item.orderNumber||item.csfdLink||item.csfdRating;});
-  }
-
-  /* parseCsvLine() imported from ./src/lib/parse.js */
-
-  function buildCsfdMovieIndex(){
-    var byTmdb={},byNum={};
-    S.all.forEach(function(m){
-      var tid=String(m.tmdbId||(S.liveCache[m.id]&&S.liveCache[m.id].tmdbId)||'').trim();
-      if(!tid&&m._tmdbUrl){
-        var mt=String(m._tmdbUrl).match(/\/movie\/(\d+)/);
-        if(mt)tid=mt[1];
-      }
-      if(tid) byTmdb[tid]=m;
-      var num=String(m.num||m.orderNumber||m.id||'').trim();
-      if(num) byNum[num]=m;
-    });
-    return {byTmdb:byTmdb,byNum:byNum};
-  }
-
-  function findCsfdTargetMovie(item,index){
-    var tid=String(item.tmdbId||'').trim();
-    if(tid&&index.byTmdb[tid]) return index.byTmdb[tid];
-    var num=String(item.orderNumber||'').trim();
-    if(num&&index.byNum[num]) return index.byNum[num];
-    return null;
-  }
-
-  /* parseCsfdPercent() imported from ./src/lib/parse.js */
-
-  var _eCsfdImp=document.getElementById('settBtnImportCsfd');
-  if(_eCsfdImp) _eCsfdImp.addEventListener('click',function(){
-    document.getElementById('fileInpCsfd').click();
-  });
-  var _eCsfdOpen=document.getElementById('settBtnOpenCsfdMatcher');
-  if(_eCsfdOpen) _eCsfdOpen.addEventListener('click',openCsfdMatcher);
-  var _eCsfdUrlSave=document.getElementById('csfdMatcherUrlSave');
-  if(_eCsfdUrlSave) _eCsfdUrlSave.addEventListener('click',saveCsfdMatcherUrl);
-  document.getElementById('fileInpCsfd').addEventListener('change',function(ev){
-    var file=ev.target.files[0];if(!file)return;
-    var reader=new FileReader();
-    reader.onload=function(e){
-      var stEl=document.getElementById('csfdImportSt');
-      try{
-        var result=importCsfdMatcherExport(e.target.result||'', file.name||'');
-        if(stEl){
-          stEl.textContent='Linky: '+result.links+', hodnotenia: '+result.ratings+', preskočených: '+result.skipped;
-          stEl.className='sett-key-st'+((result.links>0||result.ratings>0)?' ok':'');
-        }
-        S.toast('Import: '+result.links+' linkov, '+result.ratings+' hodnotení');
-        if(result.links>0||result.ratings>0){S.applyFilters();S.scheduleAutoPush('csfd-matcher-import');}
-      }catch(err){
-        if(stEl){stEl.textContent='Import zlyhal: '+(err&&err.message?err.message:'neznáma chyba');stEl.className='sett-key-st err';}
-        S.toast('Import ČSFD zlyhal');
-      }
-    };
-    reader.readAsText(file,'UTF-8');
-    this.value='';
   });
 
   document.getElementById("adminClose").addEventListener("click",S.closeAdmin);
