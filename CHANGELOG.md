@@ -9,6 +9,9 @@ Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/).
 ## [Unreleased]
 
 ### Pridané
+- **Párovanie s ČSFD** (Nastavenia → Dáta): export filmov pre párovač (bez ČSFD, podľa filtra alebo všetky) a import výsledku s náhľadom. Aplikácia rozpozná jeden film, výber aj celú databázu, ukáže každú zmenu a zapíše iba označené. Posledný import sa dá vrátiť späť. Export neobsahuje cesty k súborom ani iné súkromné údaje.
+- **Párovanie ČSFD v detaile filmu**: otvorí párovač rovno s týmto filmom.
+- **Odkaz na Rotten Tomatoes** v detaile filmu, ak ho párovač našiel.
 - **Vlastné dialógy**: potvrdenia, nový tag a zobrazenie cesty už nepoužívajú systémové okná prehliadača. Ladia so skinom, dajú sa ovládať TV ovládačom aj klávesnicou, Späť/Esc ich zruší a pri mazaní je vopred vybrané Zrušiť.
 - **Výber všetkých nájdených filmov**: v Hromadnom výbere tlačidlo označí všetky filmy podľa aktuálneho hľadania a filtrov, nielen načítané karty. Pred odstránením sa zobrazí počet a prvé názvy.
 - **Slovenské názvy krajín a vlajky**: v mape, filtri aj detaile; vlajky sa zobrazia aj na Windows.
@@ -41,6 +44,10 @@ Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/).
 - **Testy štartu desktopu**: overenie vypnutia GPU akcelerácie pred pripravenosťou Electronu na Windows a zachovania predvoleného vykresľovania na Linux/macOS (`test/desktop-startup.test.js`).
 
 ### Opravené
+- **Import ČSFD nič neprepíše potichu**: starší súbor iba doplní chýbajúce údaje, prepísanie terajších treba označiť. Pri filme uloženom dvakrát sa pár zapíše správnej kópii, prečíslovaný film sa nájde podľa TMDB a riadok s nesprávnym odkazom či posunutými stĺpcami sa vynechá.
+- **TMDB údaje iného filmu**: načítavajú sa podľa uloženého TMDB čísla, nie podľa názvu, ktorý mohol vrátiť iný film (Návrat do budúcnosti pri filme To). Načítať TMDB dáta opraví aj už uložené a odstráni IMDb hodnotenie prečítané cez cudzí odkaz. Ak číslo zjavne nepatrí k filmu, nič sa neprepíše a film je v Nastaveniach vypísaný na ručnú opravu.
+- **IMDb odkaz**: uložený pri filme má prednosť pred odkazom z TMDB. Jeho ručná zmena alebo nové TMDB párovanie odstráni hodnotenie predošlého filmu.
+- **Šetrnejšie načítanie ČSFD hodnotení**: medzi filmami je pauza 2 sekundy.
 - **Zdvojené žánre**: rôzne zápisy z EMDB a TMDB (Horor/Horror, Scifi/Science Fiction, Krimi/Kriminálny…) sa v kartách, filtroch, štatistikách a hľadaní správajú ako jeden žáner. Uložené dáta filmov sa nemenia.
 - **Mazanie duplikátov**: po opakovanom otvorení panelu sa potvrdenie zobrazilo viackrát.
 - **Kopírovanie cesty**: ak prehliadač nepovolí schránku, zobrazí sa okno s cestou na ručné skopírovanie.

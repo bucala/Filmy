@@ -1687,6 +1687,29 @@ html.tv .cpost-wrap .cpost-play{opacity:1;transform:none}
 .dlg-ok.danger{background:#b3261e;border-color:#b3261e;color:#fff}
 @media(max-width:480px){.dlg-btns .copy-btn{flex:1}}
 
+/* Preview of a ČSFD import: the list scrolls, title and buttons stay in place */
+.dlg-wide{width:min(720px,calc(100vw - 24px))}
+.dlg-wide[open]{display:flex}
+.dlg-wide form{display:flex;flex-direction:column;width:100%;max-height:calc(100dvh - 34px)}
+.csfd-plan{flex:1;min-height:0;margin:16px -6px 0;padding:0 6px;overflow-y:auto;border-block:1px solid var(--border);font-size:14px;line-height:1.5}
+.csfd-plan input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--primary);cursor:pointer}
+[data-skin]:not([data-skin="linen"],[data-skin="paper"]) .csfd-plan input{color-scheme:dark}
+.csfd-plan label{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0;cursor:pointer}
+.csfd-group+.csfd-group{border-top:1px solid var(--border)}
+.csfd-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;background:var(--surface-2)}
+.csfd-head label{align-items:center}
+.csfd-count{color:var(--text2)}
+.csfd-more,.csfd-plan li a{padding:8px 4px;border:0;background:none;color:var(--primary);font:500 13px var(--font);text-decoration:none;cursor:pointer}
+.csfd-more:hover,.csfd-plan li a:hover{text-decoration:underline}
+.csfd-plan .csfd-hint{margin:0 0 8px;font-size:13px}
+.csfd-plan ul{margin:0;padding:0 0 8px;list-style:none}
+.csfd-plan li{display:flex;align-items:flex-start;gap:12px;padding:8px 0;overflow-wrap:anywhere}
+.csfd-plan small{color:var(--text3)}
+.csfd-diff,.csfd-warn{display:block;color:var(--text2);font-size:13px}
+.csfd-warn{color:var(--text);font-weight:600}
+#csfdScope .ttab{flex:1}
+a.sett-btn{text-decoration:none}
+
 /* ── TV: a ring that reads from the sofa, without moving focus geometry ── */
 html.tv :focus{outline-width:3px;box-shadow:var(--glow)}
 html.tv .mcard:focus,html.tv .mlist.grid .mcard:focus,html.tv .sim-card:focus{outline:3px solid var(--primary);outline-offset:-3px;box-shadow:var(--glow)}

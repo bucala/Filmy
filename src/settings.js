@@ -5,13 +5,18 @@ import { esc, removeDiacritics, buildMovieFilename, levenshtein } from './lib/te
 import { parseEMDB, parseEmdbCsv, parseEmdbIndexThumbnails } from './lib/parse.js';
 import { parseChangelogSections, changelogBodyToHtml } from './lib/changelog.js';
 import { createTmdbEntry, hasTmdbMovie } from './lib/library.js';
+import { imdbIdOf, isLiveDataOf, isSurelyFilm, movieImdbUrl, movieTmdbId } from './lib/links.js';
 
 S.fetchLiveData = function fetchLiveData(id){
   var m=S.all.find(function(x){return x.id===id;});if(!m||!S.tmdbKey)return;
-  if(S.liveCache[id]){S.applyLive(id,S.liveCache[id]);return;}
+  if(S.liveCache[id]&&isLiveDataOf(m,S.liveCache[id])){S.applyLive(id,S.liveCache[id]);return;}
   var ac=(typeof AbortController!=="undefined")?new AbortController():null;
   var timer=setTimeout(function(){if(ac)ac.abort();},10000);
-  S.doTMDBFetch(m,function(data){clearTimeout(timer);if(data){S.liveCache[id]=data;S.saveLiveCache();}if(S.curId===id)S.applyLive(id,data);},ac?ac.signal:null);
+  S.doTMDBFetch(m,function(data,film){
+    clearTimeout(timer);
+    if(data&&S.setLiveData(m,data,film))S.saveLiveCache();
+    if(S.curId===id)S.applyLive(id,S.liveCache[id]);
+  },ac?ac.signal:null);
 };
 
 S.applyLive = function applyLive(id,data){
@@ -23,7 +28,8 @@ S.applyLive = function applyLive(id,data){
   var poster=data.posterUrl||(mv&&mv.poster_thumb&&mv.poster_thumb.length>10?mv.poster_thumb:"");
   if(poster||data.backdropUrl)S.setDetailImages(poster,data.backdropUrl||"");
   if(data.tmdbUrl){var tb=document.getElementById("btnTmdb");if(tb)tb.href=data.tmdbUrl;}
-  if(data.imdbUrl){var ib=document.getElementById("btnImdb");if(ib){ib.href=data.imdbUrl;ib.style.display="inline-flex";}}
+  var imdbUrl=movieImdbUrl(mv||{},data);
+  if(imdbUrl){var ib=document.getElementById("btnImdb");if(ib){ib.href=imdbUrl;ib.style.display="inline-flex";}}
   var mv2=S.all.find(function(x){return x.id===id;});if(mv2&&data.ytKey)mv2._yt=data.ytKey;
 };
 
@@ -31,20 +37,29 @@ S.doTMDBFetch = function doTMDBFetch(m,cb,signal){
   if(!S.tmdbKey){cb(null);return;}
   var opts=signal?{signal:signal}:{};
   var baseUrl="https://api.themoviedb.org/3/search/movie?api_key="+S.tmdbKey+"&query="+encodeURIComponent(m.title)+"&language=sk";
-  fetch(baseUrl+"&year="+(m.year||""),opts)
-    .then(function(r){return r.json();})
-    .then(function(sd){
-      if(!sd.results||!sd.results.length){
-        return fetch(baseUrl,opts).then(function(r2){return r2.json();});
-      }
-      return sd;
-    })
+  function searchByTitle(){
+    return fetch(baseUrl+"&year="+(m.year||""),opts)
+      .then(function(r){return r.json();})
+      .then(function(sd){
+        if(!sd.results||!sd.results.length){
+          return fetch(baseUrl,opts).then(function(r2){return r2.json();});
+        }
+        return sd;
+      });
+  }
+  // The stored number is certain; a title search can return another film of the same name.
+  var ownId=movieTmdbId(m);
+  var lookup=ownId
+    ?fetch("https://api.themoviedb.org/3/movie/"+ownId+"?api_key="+S.tmdbKey+"&language=sk",opts)
+      .then(function(r){return r.json();})
+      .then(function(d){return d&&d.id?{results:[d]}:searchByTitle();})
+    :searchByTitle();
+  lookup
     .then(function(sd){
       if(!sd||!sd.results||!sd.results.length){cb(null);return;}
       var res=sd.results[0],tmdbId=res.id;
       var pct=res.vote_average?Math.round(res.vote_average*10):null;
       var posterUrl=res.poster_path?"https://image.tmdb.org/t/p/w300"+res.poster_path:null;
-      if(posterUrl) m.poster_thumb=posterUrl;
       return fetch("https://api.themoviedb.org/3/movie/"+tmdbId+"?api_key="+S.tmdbKey+"&append_to_response=videos,external_ids",opts)
         .then(function(r){return r.json();})
         .then(function(d){
@@ -54,7 +69,7 @@ S.doTMDBFetch = function doTMDBFetch(m,cb,signal){
           var backdropUrl=d.backdrop_path?"https://image.tmdb.org/t/p/w1280"+d.backdrop_path:null;
           cb({pct:pct,ytKey:tr?tr.key:null,posterUrl:posterUrl,backdropUrl:backdropUrl,
               tmdbUrl:"https://www.themoviedb.org/movie/"+tmdbId,
-              imdbUrl:imdbId?"https://www.imdb.com/title/"+imdbId+"/":null});
+              imdbUrl:imdbId?"https://www.imdb.com/title/"+imdbId+"/":null},res);
         });
     }).catch(function(e){
       if(e.name==="AbortError") return; // intentional cancel
@@ -62,15 +77,35 @@ S.doTMDBFetch = function doTMDBFetch(m,cb,signal){
     });
 };
 
+/* Films whose cached TMDB data came from a title search and describe another film. */
+S.moviesWithForeignData = function moviesWithForeignData(){
+  return S.all.filter(function(m){return S.liveCache[m.id]&&!isLiveDataOf(m,S.liveCache[m.id]);});
+};
+
+/* When the cached data describe another film than the TMDB number, one of them is wrong.
+   They are replaced only if the number is clearly right; otherwise returns false. */
+S.setLiveData = function setLiveData(m,data,film){
+  var old=S.liveCache[m.id];
+  if(old&&!isLiveDataOf(m,old)){
+    if(!isSurelyFilm(m,film))return false;
+    // The IMDb rating was read through the other film's link; the next IMDB load gets the right one.
+    var oldImdb=imdbIdOf(old.imdbUrl);
+    if(oldImdb&&!m._imdbUrl&&oldImdb!==imdbIdOf(data.imdbUrl))delete m._pctImdb;
+  }
+  if(data.posterUrl)m.poster_thumb=data.posterUrl;
+  S.liveCache[m.id]=data;
+  return true;
+};
+
 S.settStartBatch = function settStartBatch(){
   if(!S.tmdbKey){S.keyStatus("tmdbKeySt",S.tmdbKey);return;}
-  var queue=S.all.filter(function(m){return!S.liveCache[m.id];});
+  var queue=S.all.filter(function(m){return!S.liveCache[m.id];}).concat(S.moviesWithForeignData());
   if(!queue.length){S.toast("Všetky dáta už načítané!");return;}
   if(S.tmdbAbortCtrl) S.tmdbAbortCtrl.abort();
   S.tmdbAbortCtrl=(typeof AbortController!=="undefined")?new AbortController():null;
   var batchSignal=S.tmdbAbortCtrl?S.tmdbAbortCtrl.signal:null;
   S.closeSett();S.liveRunning=true;
-  var total=queue.length,done=0;
+  var total=queue.length,done=0,unsure=0;
   var bar=document.getElementById("batchBar");
   bar.classList.remove("hidden");
   /* bar is in flow now */
@@ -87,7 +122,7 @@ S.settStartBatch = function settStartBatch(){
         /* bar is in flow now */
         S.saveAllData();
         S.renderList(S.filt);
-        S.toast("Načítané: "+done+"/"+total+" filmov!");
+        S.toast("Načítané: "+done+"/"+total+" filmov!"+(unsure?" TMDB číslo treba skontrolovať: "+unsure+", zoznam je v Nastaveniach.":""));
         S.scheduleAutoPush('tmdb-batch');
       }
       return;
@@ -95,8 +130,8 @@ S.settStartBatch = function settStartBatch(){
     var group=queue.splice(0,CONCURRENCY);
     var pending=group.length;
     group.forEach(function(m){
-      S.doTMDBFetch(m,function(data){
-        if(data) S.liveCache[m.id]=data;
+      S.doTMDBFetch(m,function(data,film){
+        if(data&&!S.setLiveData(m,data,film)) unsure++;
         done++;
         document.getElementById("batchFill").style.width=Math.round(done/total*100)+"%";
         document.getElementById("batchInfo").textContent=done+"/"+total;
@@ -122,7 +157,7 @@ S.startImdbBatch = function startImdbBatch(){
   S.all.forEach(function(m){
     if(m._pctImdb!=null) return;
     var c=S.liveCache[m.id];
-    var url=(c&&c.imdbUrl)||m._imdbUrl||null;
+    var url=movieImdbUrl(m,c);
     if(url){
       var match=url.match(/tt\d+/);
       if(match){ready.push({movie:m, imdbId:match[0]});return;}
@@ -253,7 +288,7 @@ S.startCsfdBatch = function startCsfdBatch(){
         fill.style.width=Math.round(done/total*100)+'%';
         stEl.textContent=done+' / '+total+(updated?' ('+updated+' OK)':'');
         if(done%50===0) S.saveAllData();
-        setTimeout(next,300);
+        setTimeout(next,2000); // one page at a time, so ČSFD is not overloaded
       });
   }
   next();
@@ -299,7 +334,11 @@ S.openSett = function openSett(){
   document.getElementById("settSortSel").value=S.prefs.sort||"num";
   var lc=Object.keys(S.liveCache).length;
   document.getElementById("settPfill").style.width=S.all.length?(lc/S.all.length*100)+"%":"0%";
-  document.getElementById("settBatchSt").textContent=lc>0?lc+" z "+S.all.length+" filmov nacitanych":"";
+  var foreign=S.moviesWithForeignData();
+  document.getElementById("settBatchSt").textContent=(lc>0?lc+" z "+S.all.length+" filmov načítaných":"")+
+    (!foreign.length?"":". Údaje iného filmu: "+(foreign.length>12?foreign.length+" filmov. Opraví ich Načítať TMDB dáta."
+      :foreign.map(function(m){return m.title+" ("+m.year+")";}).join(", ")+". Ak ich neopraví Načítať TMDB dáta, oprav TMDB číslo cez Párovanie TMDB v detaile filmu."));
+  S.refreshCsfdPanel();
   var _ig=document.getElementById("settInfoGrid");
   if(_ig)_ig.innerHTML=
     S.infoItem("Filmov",S.all.length)+S.infoItem("S plagatom",S.all.filter(function(m){return m.poster_thumb&&m.poster_thumb.length>10;}).length)+
@@ -925,7 +964,13 @@ S.matchApply = async function matchApply(){
   if(d.genres&&d.genres.length)m.genres=d.genres;
   if(d.country)m.country=d.country;
   if(d.duration)m.duration=d.duration;
+  var newImdb=imdbIdOf(d.liveData.imdbUrl);
+  if(newImdb){ // the link and rating of the film paired before must not stay
+    if(newImdb!==imdbIdOf(movieImdbUrl(m,S.liveCache[m.id])))delete m._pctImdb;
+    delete m._imdbUrl;
+  }
   if(d.tmdbId)m.tmdbId=d.tmdbId;
+  if(m._tmdbUrl)m._tmdbUrl=d.liveData.tmdbUrl;
   S.liveCache[m.id]=d.liveData;
   S.saveLiveCache();
   S.adminSaveAll();
@@ -1284,7 +1329,7 @@ S.adminFixLoadMovie = function adminFixLoadMovie(id){
   var csfdInp=document.getElementById('adminFixCsfdInp');
   var csfdPctInp=document.getElementById('adminFixCsfdPctInp');
   if(pathInp) pathInp.value=m._localPath||'';
-  if(imdbInp){var c=S.liveCache[id];imdbInp.value=(c&&c.imdbUrl)||'';}
+  if(imdbInp) imdbInp.value=movieImdbUrl(m,S.liveCache[id]);
   if(csfdInp) csfdInp.value=m._csfdUrl||'';
   if(csfdPctInp) csfdPctInp.value=m._pctCsfd!=null?m._pctCsfd:'';
   var st=document.getElementById('adminFixSt');
@@ -1311,10 +1356,12 @@ S.adminFixSave = function adminFixSave(){
     else{var pct=Math.max(0,Math.min(100,parseInt(pv,10)));if(!isNaN(pct))m._pctCsfd=pct;}
   }
   if(imdbInp){
-    var iv=imdbInp.value.trim();
-    if(!S.liveCache[id]) S.liveCache[id]={};
-    if(iv) S.liveCache[id].imdbUrl=iv; else delete S.liveCache[id].imdbUrl;
-    S.saveLiveCache();
+    var iv=imdbInp.value.trim(),live=S.liveCache[id],shown=movieImdbUrl(m,live);
+    if(iv!==shown){
+      if(imdbIdOf(iv)!==imdbIdOf(shown)) delete m._pctImdb; // rating of the previous film
+      if(iv) m._imdbUrl=iv; else delete m._imdbUrl;
+      if(live){live.imdbUrl=iv||null;S.saveLiveCache();}
+    }
   }
   S.saveAllData();
   S.scheduleAutoPush('admin-fix');

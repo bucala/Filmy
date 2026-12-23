@@ -4,7 +4,7 @@ import { S } from './state.js';
 
 let last = Promise.resolve();
 
-function show({ title, message, ok, cancel = 'Zrušiť', danger, input }) {
+function show({ title, message, ok, cancel = 'Zrušiť', danger, input, content, setup }) {
   return new Promise(resolve => {
     const dialog = document.createElement('dialog');
     dialog.className = 'dlg';
@@ -37,6 +37,12 @@ function show({ title, message, ok, cancel = 'Zrušiť', danger, input }) {
       field.setAttribute('aria-labelledby', 'dlgTitle');
       field.autocomplete = 'off';
       dialog.querySelector('.dlg-btns').before(field);
+    }
+
+    if (content) {
+      dialog.classList.add('dlg-wide');
+      dialog.querySelector('.dlg-btns').before(content);
+      setup(okBtn);
     }
 
     let confirmed = false;
@@ -72,6 +78,11 @@ S.openDialog = function openDialog() { return document.querySelector('dialog.dlg
 
 S.confirmDialog = function confirmDialog(message, options) {
   return enqueue({ title: 'Potvrdenie', ok: 'Pokračovať', ...options, message, input: null });
+};
+
+/* A confirmation with its own content element; setup(okButton) prepares it. */
+S.contentDialog = function contentDialog(content, setup, options) {
+  return enqueue({ ok: 'Pokračovať', ...options, content, setup });
 };
 
 /* Resolves to the text, or null when cancelled. */

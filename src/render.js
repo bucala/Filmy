@@ -6,6 +6,7 @@ import { trailerTarget } from './lib/trailer.js';
 import { countryLabel, movieCountries } from './lib/countries.js';
 import { movieGenres } from './lib/genres.js';
 import { barRows, ratingClass } from './lib/visual.js';
+import { movieImdbUrl, movieTmdbId } from './lib/links.js';
 
 const librarySearch=createLibrarySearch(movies=>{
   S.fuseInst=new Fuse(movies,S.FUSE_OPTS);
@@ -415,8 +416,9 @@ S.openDet = function openDet(id){
   const items=[];
   if(m.director)items.push(["Režíser",'<a class="det-person-link" data-person="'+esc(m.director)+'" tabindex="0" role="button">'+esc(m.director)+'</a>']);
   items.push(["Rok",esc(String(m.year||"–"))],["Dĺžka",esc(String(m.duration||"–"))],["Krajina",esc(movieCountries(m).map(countryLabel).join(", ")||"–")],["#",esc(String(m.num))]);
-  const tmdbUrl=(cached&&cached.tmdbUrl)||`https://www.themoviedb.org/search?query=${encodeURIComponent(m.title)}`;
-  const imdbUrl=(cached&&cached.imdbUrl)||null;
+  const tmdbId=movieTmdbId(m);
+  const tmdbUrl=tmdbId?`https://www.themoviedb.org/movie/${tmdbId}`:(cached&&cached.tmdbUrl)||`https://www.themoviedb.org/search?query=${encodeURIComponent(m.title)}`;
+  const imdbUrl=movieImdbUrl(m,cached)||null;
   const csfdUrl=m._csfdUrl||null;
 
   const play='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="6,3 20,12 6,21"/></svg>';
@@ -453,8 +455,10 @@ S.openDet = function openDet(id){
           <a class="det-link" id="btnTmdb" href="${esc(tmdbUrl)}" target="_blank" rel="noopener noreferrer">TMDB</a>
           <a class="det-link" id="btnImdb" href="${esc(imdbUrl||'#')}" target="_blank" rel="noopener noreferrer"${imdbUrl?"":' style="display:none"'}>IMDb</a>
           <a class="det-link" id="btnCsfd" href="${esc(csfdUrl||'#')}" target="_blank" rel="noopener noreferrer"${csfdUrl?"":' style="display:none"'}>ČSFD</a>
+          ${m._rtUrl?`<a class="det-link" href="${esc(m._rtUrl)}" target="_blank" rel="noopener noreferrer">Rotten Tomatoes</a>`:""}
           <a class="det-link" href="https://www.justwatch.com/sk/vyh%C4%BEad%C3%A1va%C5%A5?q=${encodeURIComponent(m.title)}" target="_blank" rel="noopener noreferrer">Kde pozerať</a>
-          <button class="det-link" id="btnMatch" title="Ručné TMDB párovanie">Párovanie</button>
+          <button class="det-link" id="btnMatch" title="Ručné TMDB párovanie">Párovanie TMDB</button>
+          <a class="det-link" href="${esc(S.csfdMatcherLink(m))}" target="_blank" rel="noopener noreferrer" title="Otvorí párovač ČSFD s týmto filmom">Párovanie ČSFD</a>
         </div>
       </div>
     </div>

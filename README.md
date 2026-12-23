@@ -88,6 +88,7 @@
 
 ## Čo je nové
 
+- **Bezpečné párovanie s ČSFD**: export filmov do párovača, import s náhľadom každej zmeny a vrátením späť
 - **Nový vzhľad** detailu filmu, štatistík, mobilnej lišty a TV rozloženia
 - **Vlastné dialógy**, ktoré sa dajú ovládať aj TV ovládačom
 - **Hromadný výber** všetkých nájdených filmov naraz
@@ -143,7 +144,7 @@
 - Admin panel — pridaj film cez TMDB ID
 - Manuálne párovanie existujúcich filmov
 - Zdroje hodnotení: **ČSFD** (predvolené) · **TMDB** · **IMDb** (OMDB). Platná skôr uložená voľba zostáva zachovaná.
-- **ČSFD Matcher** — import CSV/JSON s hodnoteniami
+- **Párovanie s ČSFD** — export filmov do [párovača](https://github.com/bucala/Movie-database-comparator), import s náhľadom zmien a vrátením späť
 
 </td>
 </tr>
@@ -240,7 +241,7 @@ V Nastaveniach použi **Uložiť nastavenia do súboru** a na druhom zariadení
 **Načítať nastavenia zo súboru**. Prenesú sa vzhľad a vlastná akcentová farba,
 zobrazenie a radenie, zdroj hodnotení, TMDB/OMDB API kľúče, auto-pull/push,
 prehrávače vrátane portable ciest, SMB adresa/mapovanie/nazvané zdroje,
-ČSFD Matcher URL a debug režim. Export zahŕňa aj práve upravené vstupné polia,
+adresa párovača ČSFD a debug režim. Export zahŕňa aj práve upravené vstupné polia,
 **okrem GitHub tokenu**. Staršie zálohy s GitHub tokenom sa dajú importovať,
 ale token sa ignoruje; platný token aktuálnej karty import nemení.
 
@@ -454,12 +455,15 @@ Filmy/
 │   ├── tv.js                Navigácia diaľkovým ovládačom
 │   ├── copy.js              Kopírovanie: výber, prenosová fronta, platformové adaptéry a import zoznamu
 │   ├── list.js               "Vytvor zoznam": vlastný výber, export zoznamu a uvítacie okno (web)
+│   ├── csfd.js              Párovanie s ČSFD: export, náhľad importu a vrátenie späť
 │   └── lib/                 Čisté, testovateľné helpery
 │       ├── browse.js         Vyhľadávanie, cache, debounce a stránkovanie
 │       ├── genres.js         Jednotné názvy žánrov z EMDB a TMDB
 │       ├── countries.js      Slovenské názvy krajín a vlajky
 │       ├── visual.js         Farby, grafy a úsporný režim efektov
 │       ├── library.js        Trvalé uloženie, identity filmov a TMDB metadáta
+│       ├── links.js          Odkazy na ČSFD, IMDb a TMDB a kontrola, ktorému filmu patria
+│       ├── csfd-update.js    Čítanie súboru z párovača, porovnanie s databázou a zápis zmien
 │       ├── copy.js           Bezpečné názvy a meranie rýchlosti/ETA
 │       ├── copy-web.js       Streamovanie medzi povolenými priečinkami webu
 │       ├── settings-file.js  Verzionovaný formát, validácia a allowlist nastavení
@@ -529,10 +533,10 @@ Filmy/
 | Tab | Obsah |
 |-----|-------|
 | **Vzhľad** | Téma, skin, akcentová farba, auto téma |
-| **Dáta** | Import / export — JSON, CSV, HTML, ZIP |
+| **Dáta** | Import / export — JSON, CSV, HTML, ZIP; párovanie s ČSFD |
 | **Sync** | Čítanie bez tokenu, PAT na zápis v aktuálnej karte, auto-pull/push |
 | **Prehrávanie** | MPC-HC / VLC / Portable, lokálna / SMB cesta |
-| **Nástroje** | TMDB admin, ČSFD matcher, manuálny match, uvítacie okno pre Vytvor zoznam |
+| **Nástroje** | TMDB admin, manuálny match, uvítacie okno pre Vytvor zoznam |
 | **Danger** | Reset databázy, vyčistenie cache |
 | **About** | Posledných 5 záznamov z CHANGELOG.md |
 
