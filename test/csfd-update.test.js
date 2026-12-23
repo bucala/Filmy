@@ -10,7 +10,7 @@ const tmdb = id => 'https://www.themoviedb.org/movie/' + id;
 const library = () => [
   { id: 1, num: 1, title: 'Minority Report', year: 2002, tmdbId: 180, _localPath: 'W:\\Movies\\a.mkv' },
   { id: 245, num: 245, title: 'Minority Report', year: 2002, tmdbId: 180, _csfdUrl: csfd('8647-minority-report'), _pctCsfd: 82 },
-  { id: 697, num: 697, title: 'Ex Machina', year: 2015, tmdbId: 264660, _csfdUrl: csfd('372802-poslove'), _pctCsfd: 48, _pctImdb: 77, _tags: ['scifi'] },
+  { id: 697, num: 697, title: 'Ex Machina', year: 2015, tmdbId: 264660, _csfdUrl: csfd('372802-poslove'), _pctCsfd: 48, _imdbUrl: null, _pctImdb: 77, _tags: ['scifi'] },
   { id: 3, num: 3, title: 'Vetřelec, vůně strachu', year: 1979, tmdbId: 348, _csfdUrl: csfd('1-vetrelec'), _pctCsfd: 90 }
 ];
 const pack = (...rows) => ({ format: 'filmy-csfd-update', version: 1, exportedAt: '2026-12-23T10:00:00.000Z', scope: 'partial', checked: 4, rows });
@@ -100,7 +100,7 @@ describe('update package', () => {
     const removal = plan(pack({ ...gone, remove: true }), movies).changes;
     expect(brief({ changes: removal })).toEqual([[697, 'removed', true]]);
     applyCsfdChanges(removal);
-    expect(movies[2]).toEqual({ id: 697, num: 697, title: 'Ex Machina', year: 2015, tmdbId: 264660, _pctImdb: 77, _tags: ['scifi'] });
+    expect(movies[2]).toEqual({ id: 697, num: 697, title: 'Ex Machina', year: 2015, tmdbId: 264660, _imdbUrl: null, _pctImdb: 77, _tags: ['scifi'] });
     expect(plan(pack({ ...gone, remove: true }), movies)).toMatchObject({ changes: [], same: 1 });
   });
 

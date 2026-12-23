@@ -230,19 +230,16 @@ function linkChange(row, movie, live) {
 
 /* ── Writing and undoing ── */
 
-function write(movie, field, value) {
-  if (value == null) delete movie[field];
-  else movie[field] = value;
-}
-
-/** Writes the chosen changes and returns the steps needed to undo them. */
+/** Writes the chosen changes and returns the steps needed to undo them.
+    A field missing from `before` did not exist; null is a stored value. */
 export function applyCsfdChanges(changes) {
   return changes.map(({ movie, set }) => {
     const before = {}, after = {};
-    for (const field of Object.keys(set)) {
-      before[field] = movie[field] ?? null;
-      write(movie, field, set[field]);
-      after[field] = movie[field] ?? null;
+    for (const [field, value] of Object.entries(set)) {
+      if (field in movie) before[field] = movie[field];
+      if (value == null) delete movie[field];
+      else movie[field] = value;
+      after[field] = value ?? null;
     }
     return { id: movie.id, title: movie.title, before, after };
   });
@@ -255,7 +252,10 @@ export function undoCsfdChanges(steps, movies) {
   for (const { id, title, before, after } of steps) {
     const movie = byId.get(id);
     if (!movie || movie.title !== title || Object.keys(after).some(field => (movie[field] ?? null) !== after[field])) continue;
-    for (const field of Object.keys(before)) write(movie, field, before[field]);
+    for (const field of Object.keys(after)) {
+      if (field in before) movie[field] = before[field];
+      else delete movie[field];
+    }
     restored++;
   }
   return { restored, kept: steps.length - restored };
