@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-14T03:04:04.326Z",
+  "updated": "2026-12-24T08:26:33.951Z",
   "movies": [
     {
       "id": 1,
@@ -26,7 +26,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\1080p\\2002 - Minority Report 1080p.mkv",
       "_rtScore": 89,
-      "_pctImdb": 76
+      "_pctImdb": 76,
+      "_csfdUrl": "https://www.csfd.cz/film/8647-minority-report/",
+      "_pctCsfd": 82
     },
     {
       "id": 2,
@@ -78,7 +80,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\1080p\\2023 - Oppenheimer 1080p.mkv",
       "_rtScore": 93,
-      "_pctImdb": 82
+      "_pctImdb": 82,
+      "_csfdUrl": "https://www.csfd.cz/film/1091993-oppenheimer/",
+      "_pctCsfd": 82
     },
     {
       "id": 4,
@@ -6748,7 +6752,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\\\Movies\\\\2002 - Mesto bohu.mkv",
       "_rtScore": 91,
-      "_pctImdb": 86
+      "_pctImdb": 86,
+      "_csfdUrl": "https://www.csfd.cz/film/88625-mesto-bohov/",
+      "_pctCsfd": 89
     },
     {
       "id": 245,
@@ -7380,7 +7386,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2003 - Pan prstenu - Navrat krale.mkv",
       "_rtScore": 94,
-      "_pctImdb": 90
+      "_pctImdb": 90,
+      "_csfdUrl": "https://www.csfd.cz/film/4712-pan-prstenov-navrat-krala/",
+      "_pctCsfd": 91
     },
     {
       "id": 268,
@@ -13501,7 +13509,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2014 - Na hrane zitrka.mkv",
       "_rtScore": 54,
-      "_pctImdb": 66
+      "_pctImdb": 66,
+      "_csfdUrl": "https://www.csfd.cz/film/244957-na-hrane-temnoty/",
+      "_pctCsfd": 64
     },
     {
       "id": 488,
@@ -15040,7 +15050,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2011 - Zrozeni Planety opic.mkv",
       "_rtScore": 82,
-      "_pctImdb": 76
+      "_pctImdb": 76,
+      "_csfdUrl": "https://www.csfd.cz/film/281606-zrodenie-planety-opic/",
+      "_pctCsfd": 82
     },
     {
       "id": 543,
@@ -15205,7 +15217,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2012 - Atlas mraku.mkv",
       "_rtScore": 66,
-      "_pctImdb": 73
+      "_pctImdb": 73,
+      "_csfdUrl": "https://www.csfd.cz/film/290326-atlas-mrakov/",
+      "_pctCsfd": 78
     },
     {
       "id": 549,
@@ -16310,7 +16324,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\\\Movies\\\\2013 - Hra na hrane.mkv",
       "_rtScore": 8,
-      "_pctImdb": 56
+      "_pctImdb": 56,
+      "_csfdUrl": "https://www.csfd.cz/film/317124-vysoka-hra/",
+      "_pctCsfd": 58
     },
     {
       "id": 589,
@@ -19153,7 +19169,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2015 - Hardcore Henry.mkv",
       "_rtScore": 51,
-      "_pctImdb": 67
+      "_pctImdb": 67,
+      "_csfdUrl": "https://www.csfd.cz/film/386999-hardcore-henry/",
+      "_pctCsfd": 72
     },
     {
       "id": 692,
@@ -20089,7 +20107,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2015 - Sileny Max - Zbesila cesta.mkv",
       "_rtScore": 97,
-      "_pctImdb": 81
+      "_pctImdb": 81,
+      "_csfdUrl": "https://www.csfd.cz/film/267974-mad-max-zbesila-cesta/",
+      "_pctCsfd": 81
     },
     {
       "id": 726,
@@ -24262,7 +24282,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2018 - 12 hrdinov.mkv",
       "_rtScore": 50,
-      "_pctImdb": 65
+      "_pctImdb": 65,
+      "_csfdUrl": "https://www.csfd.cz/film/490379-12-hrdinov/",
+      "_pctCsfd": 64
     },
     {
       "id": 877,
@@ -27854,7 +27876,9 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/609164",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2006 - Budiz svetlo.mkv",
-      "_pctImdb": 69
+      "_pctImdb": 69,
+      "_csfdUrl": "https://www.csfd.cz/film/669956-nech-je-svetlo/",
+      "_pctCsfd": 74
     },
     {
       "id": 1007,
@@ -31616,7 +31640,9 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/438631",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2021 - Duna.mkv",
-      "_rtScore": 83
+      "_rtScore": 83,
+      "_csfdUrl": "https://www.csfd.cz/film/236957-duna/",
+      "_pctCsfd": 82
     },
     {
       "id": 1150,
@@ -32142,7 +32168,9 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/967847",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2021 - Krotitele duchu.mkv",
-      "_rtScore": 42
+      "_rtScore": 42,
+      "_csfdUrl": "https://www.csfd.cz/film/1218155-krotitelia-duchov-mraziva-hrozba/",
+      "_pctCsfd": 57
     },
     {
       "id": 1170,
@@ -38688,7 +38716,9 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/693134",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2024 - Duna - Cast druha.mkv",
-      "_rtScore": 92
+      "_rtScore": 92,
+      "_csfdUrl": "https://www.csfd.cz/film/1098951-duna-cast-druha/",
+      "_pctCsfd": 87
     },
     {
       "id": 1416,
@@ -38981,7 +39011,9 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/823219",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2024 - Kocici odysea.mkv",
-      "_rtScore": 97
+      "_rtScore": 97,
+      "_csfdUrl": "https://www.csfd.cz/film/1517793-macacia-odysea/",
+      "_pctCsfd": 80
     },
     {
       "id": 1427,
@@ -43149,7 +43181,9 @@
       "_imdbUrl": null,
       "_localPath": "W:\\\\Movies\\\\2002 - Mesto bohov.mkv",
       "_rtScore": 91,
-      "_pctImdb": 86
+      "_pctImdb": 86,
+      "_csfdUrl": "https://www.csfd.cz/film/88625-mesto-bohov/",
+      "_pctCsfd": 89
     },
     {
       "id": 1583,
