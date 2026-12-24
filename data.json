@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-24T08:26:45.694Z",
+  "updated": "2026-12-24T08:48:16.146Z",
   "movies": [
     {
       "id": 1,
@@ -1215,8 +1215,8 @@
       "_localPath": "W:\\Movies\\1994 - Silenstvi.mkv",
       "_rtScore": 59,
       "_pctImdb": 72,
-      "_csfdUrl": "https://www.csfd.cz/film/1113858-silenstvi/",
-      "_pctCsfd": 61
+      "_csfdUrl": "https://www.csfd.cz/film/1323-silenstvi/",
+      "_pctCsfd": 73
     },
     {
       "id": 45,
@@ -2835,8 +2835,8 @@
       "_localPath": "W:\\Movies\\1997 - Atentat.mkv",
       "_rtScore": 15,
       "_pctImdb": 56,
-      "_csfdUrl": "https://www.csfd.cz/film/331356-atentat/",
-      "_pctCsfd": 70
+      "_csfdUrl": "https://www.csfd.cz/film/16515-atentat/",
+      "_pctCsfd": 55
     },
     {
       "id": 104,
@@ -3280,8 +3280,8 @@
       "_localPath": "W:\\Movies\\1997 - Mírotvorce.mkv",
       "_rtScore": 46,
       "_pctImdb": 60,
-      "_csfdUrl": "https://www.csfd.cz/film/47859-mirotvorce/prehled/",
-      "_pctCsfd": 55
+      "_csfdUrl": "https://www.csfd.cz/film/5720-mierotvorca/",
+      "_pctCsfd": 62
     },
     {
       "id": 120,
@@ -9483,8 +9483,8 @@
       "_localPath": "W:\\Movies\\2005 - Venom.mkv",
       "_rtScore": 13,
       "_pctImdb": 47,
-      "_csfdUrl": "https://www.csfd.cz/film/270762-venom-live-in-london/",
-      "_pctCsfd": 77
+      "_csfdUrl": "https://www.csfd.cz/film/191196-prizrak-z-bazin/",
+      "_pctCsfd": 44
     },
     {
       "id": 343,
@@ -9566,8 +9566,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2006 - 300 Bitva u Thermopyl.mkv",
       "_pctImdb": 76,
-      "_csfdUrl": "https://www.csfd.cz/film/221026-rim/",
-      "_pctCsfd": 86
+      "_csfdUrl": "https://www.csfd.cz/film/221337-300-bitva-u-thermopyl/",
+      "_pctCsfd": 78
     },
     {
       "id": 346,
@@ -14855,8 +14855,8 @@
       "_localPath": "W:\\Movies\\2011 - Valecnik.mkv",
       "_rtScore": 84,
       "_pctImdb": 81,
-      "_csfdUrl": "https://www.csfd.cz/film/284222-osamely-valecnik/",
-      "_pctCsfd": 57
+      "_csfdUrl": "https://www.csfd.cz/film/234462-warrior/",
+      "_pctCsfd": 87
     },
     {
       "id": 536,
@@ -15764,8 +15764,8 @@
       "_localPath": "W:\\Movies\\2012 - Ochrance.mkv",
       "_rtScore": 75,
       "_pctImdb": 57,
-      "_csfdUrl": "https://www.csfd.cz/film/280007-ochrance/",
-      "_pctCsfd": 64
+      "_csfdUrl": "https://www.csfd.cz/film/325738-ochrance/",
+      "_pctCsfd": 61
     },
     {
       "id": 569,
@@ -18123,7 +18123,7 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2014 - Kingsman - Tajna sluzba.mkv",
       "_pctImdb": 77,
-      "_csfdUrl": "https://www.csfd.cz/film/435447-velmi-tajna-sluzba/",
+      "_csfdUrl": "https://www.csfd.cz/film/342878-kingsman-tajna-sluzba/",
       "_pctCsfd": 82
     },
     {
@@ -19250,8 +19250,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2015 - Demolition.mkv",
       "_pctImdb": 70,
-      "_csfdUrl": "https://www.csfd.cz/film/337246-demolice/",
-      "_pctCsfd": 66
+      "_csfdUrl": "https://www.csfd.cz/film/390447-demolice/",
+      "_pctCsfd": 69
     },
     {
       "id": 695,
@@ -19330,8 +19330,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2015 - Ex Machina.mkv",
       "_pctImdb": 77,
-      "_csfdUrl": "https://www.csfd.cz/film/372802-poslove/",
-      "_pctCsfd": 48
+      "_csfdUrl": "https://www.csfd.cz/film/351140-ex-machina/",
+      "_pctCsfd": 76
     },
     {
       "id": 698,
@@ -19799,8 +19799,8 @@
       "_localPath": "W:\\Movies\\2015 - Oko za oko.mkv",
       "_rtScore": 14,
       "_pctImdb": 51,
-      "_csfdUrl": "https://www.csfd.cz/film/435288-oko-za-oko/",
-      "_pctCsfd": 67
+      "_csfdUrl": "https://www.csfd.cz/film/368097-oko-za-oko/",
+      "_pctCsfd": 48
     },
     {
       "id": 715,
@@ -20620,8 +20620,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2016 - Colossal.mkv",
       "_pctImdb": 62,
-      "_csfdUrl": "https://www.csfd.cz/film/664838-nakladni-kolosy-v-oblacich/",
-      "_pctCsfd": 75
+      "_csfdUrl": "https://www.csfd.cz/film/416717-kolos/",
+      "_pctCsfd": 54
     },
     {
       "id": 744,
@@ -22330,8 +22330,8 @@
       "_localPath": "W:\\Movies\\2016 - Zlato.mkv",
       "_rtScore": 42,
       "_pctImdb": 69,
-      "_csfdUrl": "https://www.csfd.cz/film/447595-zlato/",
-      "_pctCsfd": 53
+      "_csfdUrl": "https://www.csfd.cz/film/405898-zlato/",
+      "_pctCsfd": 71
     },
     {
       "id": 806,
@@ -23484,8 +23484,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2017 - Pomsta.mkv",
       "_pctImdb": 64,
-      "_csfdUrl": "https://www.csfd.cz/film/457316-pomsta/",
-      "_pctCsfd": 48
+      "_csfdUrl": "https://www.csfd.cz/film/541892-pomsta/",
+      "_pctCsfd": 59
     },
     {
       "id": 848,
@@ -23621,8 +23621,8 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/438740",
       "_imdbUrl": "https://www.imdb.com/title/tt6537238/",
       "_localPath": "W:\\Movies\\2017 - Saljut 7.mkv",
-      "_csfdUrl": "https://www.csfd.cz/film/940310-saljut-7/",
-      "_pctCsfd": 61
+      "_csfdUrl": "https://www.csfd.cz/film/502955-saljut-7/",
+      "_pctCsfd": 72
     },
     {
       "id": 853,
@@ -25612,8 +25612,8 @@
       "_localPath": "W:\\Movies\\2018 - Pribeh.mkv",
       "_rtScore": 99,
       "_pctImdb": 72,
-      "_csfdUrl": "https://www.csfd.cz/film/673183-lucy-s-tale/",
-      "_pctCsfd": 42
+      "_csfdUrl": "https://www.csfd.cz/film/585917-pribeh/",
+      "_pctCsfd": 65
     },
     {
       "id": 925,
@@ -26027,8 +26027,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2018 - Stockholm.mkv",
       "_pctImdb": 61,
-      "_csfdUrl": "https://www.csfd.cz/film/234260-teorie-velkeho-tresku/",
-      "_pctCsfd": 89
+      "_csfdUrl": "https://www.csfd.cz/film/613335-stockholmsky-syndrom/",
+      "_pctCsfd": 61
     },
     {
       "id": 940,
@@ -27577,8 +27577,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2019 - Lek na zarmutek.mkv",
       "_pctImdb": 63,
-      "_csfdUrl": "https://www.csfd.cz/film/653376-hanna/",
-      "_pctCsfd": 71
+      "_csfdUrl": "https://www.csfd.cz/film/766864-lek-na-zarmutek/",
+      "_pctCsfd": 50
     },
     {
       "id": 996,
@@ -27826,8 +27826,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2019 - Narusitel.mkv",
       "_pctImdb": 44,
-      "_csfdUrl": "https://www.csfd.cz/film/672117-narusitel/",
-      "_pctCsfd": 58
+      "_csfdUrl": "https://www.csfd.cz/film/645155-narusitel/",
+      "_pctCsfd": 34
     },
     {
       "id": 1005,
@@ -28915,8 +28915,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2020 - Antebellum.mkv",
       "_rtScore": 31,
-      "_csfdUrl": "https://www.csfd.cz/film/1120967-vyvolena/",
-      "_pctCsfd": 28
+      "_csfdUrl": "https://www.csfd.cz/film/792213-antebellum/",
+      "_pctCsfd": 52
     },
     {
       "id": 1046,
@@ -29021,8 +29021,8 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/589761",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2020 - Cernobyl.mkv",
-      "_csfdUrl": "https://www.csfd.cz/film/1013161-cernobyl/",
-      "_pctCsfd": 75
+      "_csfdUrl": "https://www.csfd.cz/film/830612-cernobyl/",
+      "_pctCsfd": 46
     },
     {
       "id": 1050,
@@ -29235,8 +29235,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2020 - Fantasy Island.mkv",
       "_rtScore": 8,
-      "_csfdUrl": "https://www.csfd.cz/film/69622-fantasy-island/",
-      "_pctCsfd": 61
+      "_csfdUrl": "https://www.csfd.cz/film/696352-ostrov-snu/",
+      "_pctCsfd": 43
     },
     {
       "id": 1058,
@@ -29969,8 +29969,8 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/465086",
       "_imdbUrl": "https://www.imdb.com/title/tt3612126/",
       "_localPath": "W:\\Movies\\2020 - Nenavist.mkv",
-      "_csfdUrl": "https://www.csfd.cz/film/774587-z-lasky-nenavist-3-domaci-nasili-na-seniorech/",
-      "_pctCsfd": 76
+      "_csfdUrl": "https://www.csfd.cz/film/615422-nenavist/",
+      "_pctCsfd": 45
     },
     {
       "id": 1086,
@@ -30020,8 +30020,8 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/606954",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2020 - Neznasam leto.mkv",
-      "_csfdUrl": "https://www.csfd.cz/film/847780-tri-metry-nad-nebem/",
-      "_pctCsfd": 60
+      "_csfdUrl": "https://www.csfd.cz/film/808957-neznasam-leto/",
+      "_pctCsfd": 62
     },
     {
       "id": 1088,
@@ -30229,8 +30229,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2020 - Prvni laska.mkv",
       "_rtScore": 55,
-      "_csfdUrl": "https://www.csfd.cz/film/1103950-prvni-laska/",
-      "_pctCsfd": 55
+      "_csfdUrl": "https://www.csfd.cz/film/811264-prvni-laska/",
+      "_pctCsfd": 40
     },
     {
       "id": 1096,
@@ -34923,8 +34923,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2022 - Jackass Forever.mkv",
       "_rtScore": 86,
-      "_csfdUrl": "https://www.csfd.cz/film/1186458-jackass-4-5/",
-      "_pctCsfd": 64
+      "_csfdUrl": "https://www.csfd.cz/film/841939-jackass-navzdy/",
+      "_pctCsfd": 65
     },
     {
       "id": 1274,
@@ -36158,8 +36158,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2022 - V bubline.mkv",
       "_rtScore": 20,
-      "_csfdUrl": "https://www.csfd.cz/film/1126499-v-bubline/",
-      "_pctCsfd": 56
+      "_csfdUrl": "https://www.csfd.cz/film/1010315-v-bubline/",
+      "_pctCsfd": 41
     },
     {
       "id": 1320,
@@ -36719,8 +36719,8 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/768089",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2023 - Bratri.mkv",
-      "_csfdUrl": "https://www.csfd.cz/film/1346630-bratri/",
-      "_pctCsfd": 67
+      "_csfdUrl": "https://www.csfd.cz/film/756201-bratri/",
+      "_pctCsfd": 68
     },
     {
       "id": 1341,
@@ -41039,8 +41039,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\Mission Impossible\\2000 - Mission Impossible 2.mkv",
       "_rtScore": 56,
-      "_csfdUrl": "https://www.csfd.cz/film/75543-kritik/",
-      "_pctCsfd": 78
+      "_csfdUrl": "https://www.csfd.cz/film/9861-mission-impossible-ii/",
+      "_pctCsfd": 58
     },
     {
       "id": 1503,
@@ -43292,8 +43292,8 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/310131",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2015 - Carodejnice.mkv",
-      "_csfdUrl": "https://www.csfd.cz/film/290559-bobovy-burgery/",
-      "_pctCsfd": 62
+      "_csfdUrl": "https://www.csfd.cz/film/404843-carodejnice/",
+      "_pctCsfd": 61
     },
     {
       "id": 1587,
@@ -43939,8 +43939,8 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/1047020",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2023 - Posledni zastavka v Yume.mkv",
-      "_csfdUrl": "https://www.csfd.cz/film/664723-ledova-archa/",
-      "_pctCsfd": 69
+      "_csfdUrl": "https://www.csfd.cz/film/1423244-posledni-zastavka-v-yume/",
+      "_pctCsfd": 71
     },
     {
       "id": 1612,
@@ -45701,8 +45701,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2025 - Zlomeny.mkv",
       "_rtScore": 91,
-      "_csfdUrl": "https://www.csfd.cz/film/1624598-fyzicky-na-dne/",
-      "_pctCsfd": 64
+      "_csfdUrl": "https://www.csfd.cz/film/1633694-zlomeny/",
+      "_pctCsfd": 53
     },
     {
       "id": 1678,
@@ -46123,8 +46123,8 @@
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2025 - V pasti.mkv",
       "_rtScore": 58,
-      "_csfdUrl": "https://www.csfd.cz/film/1559963-v-pasti/",
-      "_pctCsfd": 59
+      "_csfdUrl": "https://www.csfd.cz/film/1742480-v-pasti/",
+      "_pctCsfd": 51
     },
     {
       "id": 1694,
