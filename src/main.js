@@ -14,6 +14,7 @@ import './copy.js';
 import './list.js';
 import './csfd.js';
 import { esc, levenshtein, tmdbSrcset } from './lib/text.js';
+import { isBackSwipe } from './lib/nav.js';
 import { createDebouncedTask, toggleAll } from './lib/browse.js';
 import { createTmdbEntry, hasTmdbMovie } from './lib/library.js';
 import { countryFlag, movieCountries } from './lib/countries.js';
@@ -655,11 +656,26 @@ S.toast(_modeLabel);
       S.toast(`Auto-načítanie z GitHubu: ${this.checked?'zapnuté':'vypnuté'}`);
     });
   }
-  var tx=0;
-  ["detSc","statSc"].forEach(function(id){
+  [["detSc","closeDet"],["statSc","closeStat"]].forEach(function([id,close]){
     var el=document.getElementById(id);
-    el.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;},{passive:true});
-    el.addEventListener("touchend",function(e){if(e.changedTouches[0].clientX-tx>65){if(id==="detSc")S.closeDet();else S.closeStat();}},{passive:true});
+    var start=null,driftY=0;
+    el.addEventListener("touchstart",function(e){
+      start=null;driftY=0;
+      if(e.touches.length!==1)return;
+      // A sideways row (similar films) keeps its own swipe.
+      for(var n=e.target;n&&n!==el;n=n.parentElement){
+        if(n.scrollWidth>n.clientWidth&&/auto|scroll/.test(getComputedStyle(n).overflowX))return;
+      }
+      start={x:e.touches[0].clientX,y:e.touches[0].clientY};
+    },{passive:true});
+    el.addEventListener("touchmove",function(e){
+      if(start)driftY=Math.max(driftY,Math.abs(e.touches[0].clientY-start.y));
+    },{passive:true});
+    el.addEventListener("touchcancel",function(){start=null;},{passive:true});
+    el.addEventListener("touchend",function(e){
+      if(start&&isBackSwipe(e.changedTouches[0].clientX-start.x,driftY))S[close]();
+      start=null;
+    },{passive:true});
   });
 });
 

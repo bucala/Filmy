@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { nearestInDirection } from '../src/lib/nav.js';
+import { isBackSwipe, nearestInDirection } from '../src/lib/nav.js';
 
 describe('nearestInDirection', () => {
   it('picks the only candidate that lies in the requested direction', () => {
@@ -63,5 +63,15 @@ describe('nearestInDirection', () => {
     const sameColumn = { x: 150, y: 168, rect: { left: 100, top: 148, width: 100, height: 40 } };
     const nextColumn = { x: 260, y: 120, rect: { left: 220, top: 100, width: 80, height: 40 } };
     expect(nearestInDirection('right', 140, 120, [sameColumn, nextColumn], source)).toBe(nextColumn);
+  });
+});
+
+describe('isBackSwipe', () => {
+  it.each([
+    [320, 10, true], [66, 0, true], [220, 60, true],
+    [90, 700, false], [200, 700, false], [100, 60, false],
+    [40, 0, false], [-320, 10, false]
+  ])('dx %i with vertical drift %i → %s', (dx, driftY, expected) => {
+    expect(isBackSwipe(dx, driftY)).toBe(expected);
   });
 });
