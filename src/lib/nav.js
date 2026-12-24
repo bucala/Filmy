@@ -40,3 +40,10 @@ export function nearestInDirection(dir, cx, cy, candidates, sourceRect) {
   }
   return best;
 }
+
+/* Swipe right = back. driftY is the largest vertical distance reached during
+   the touch: a thumb scrolling a page also drifts sideways, so the movement
+   must be clearly horizontal. */
+export function isBackSwipe(dx, driftY) {
+  return dx > 65 && dx > driftY * 2;
+}

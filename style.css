@@ -1508,6 +1508,9 @@ html.tv .tv-act-btn:focus{border-color:var(--primary);background:rgba(var(--gold
 }
 html.tv .cpost-wrap .cpost-play{opacity:1;transform:none}
 
+/* A sideways swipe must not trigger the browser's own back and leave the app. */
+html{overscroll-behavior-x:none}
+
 /* ── Detail ── */
 #detSc{overflow-y:auto;overscroll-behavior:contain;background:var(--bg);scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
 #detSc>*{flex-shrink:0}

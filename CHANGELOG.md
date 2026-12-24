@@ -44,6 +44,8 @@ Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/).
 - **Testy štartu desktopu**: overenie vypnutia GPU akcelerácie pred pripravenosťou Electronu na Windows a zachovania predvoleného vykresľovania na Linux/macOS (`test/desktop-startup.test.js`).
 
 ### Opravené
+- **Zatváranie detailu pri rolovaní**: posúvanie prstom nahor či nadol s miernym uhnutím doprava už nevyhodí z detailu filmu ani zo štatistík do knižnice. Gesto späť funguje len pri zreteľne vodorovnom ťahu doprava a riadok Podobné filmy sa dá voľne posúvať.
+- **Ťah doprava v štatistikách** zavrie štatistiky; prehliadač pri ňom už neopustí celú aplikáciu.
 - **Import ČSFD nič neprepíše potichu**: starší súbor iba doplní chýbajúce údaje, prepísanie terajších treba označiť. Pri filme uloženom dvakrát sa pár zapíše správnej kópii, prečíslovaný film sa nájde podľa TMDB a riadok s nesprávnym odkazom či posunutými stĺpcami sa vynechá.
 - **TMDB údaje iného filmu**: načítavajú sa podľa uloženého TMDB čísla, nie podľa názvu, ktorý mohol vrátiť iný film (Návrat do budúcnosti pri filme To). Načítať TMDB dáta opraví aj už uložené a odstráni IMDb hodnotenie prečítané cez cudzí odkaz. Ak číslo zjavne nepatrí k filmu, nič sa neprepíše a film je v Nastaveniach vypísaný na ručnú opravu.
 - **IMDb odkaz**: uložený pri filme má prednosť pred odkazom z TMDB. Jeho ručná zmena alebo nové TMDB párovanie odstráni hodnotenie predošlého filmu.
