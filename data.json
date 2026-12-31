@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-31T11:57:01.763Z",
+  "updated": "2026-12-31T12:04:28.836Z",
   "movies": [
     {
       "id": 1,
@@ -48374,7 +48374,10 @@
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_localPath": ""
+      "_localPath": "",
+      "_csfdUrl": "https://www.csfd.cz/film/17459-vanocni-prazdniny/",
+      "_pctCsfd": 80,
+      "_rtUrl": "https://www.rottentomatoes.com/m/national_lampoons_christmas_vacation"
     },
     {
       "id": 1781,
@@ -48396,7 +48399,9 @@
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_localPath": ""
+      "_localPath": "",
+      "_csfdUrl": "https://www.csfd.cz/film/393469-blazniva-dovolena/",
+      "_pctCsfd": 57
     },
     {
       "id": 1782,
@@ -48417,7 +48422,10 @@
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_localPath": ""
+      "_localPath": "",
+      "_csfdUrl": "https://www.csfd.cz/film/1881816-ali-g-gdo-bit-ja/",
+      "_pctCsfd": 49,
+      "_rtUrl": "https://www.rottentomatoes.com/m/ali_g_who_iz_i"
     },
     {
       "id": 1783,
@@ -48440,7 +48448,10 @@
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_localPath": ""
+      "_localPath": "",
+      "_csfdUrl": "https://www.csfd.cz/film/1690456-backrooms/",
+      "_pctCsfd": 64,
+      "_rtUrl": "https://www.rottentomatoes.com/m/backrooms"
     },
     {
       "id": 1784,
@@ -48462,7 +48473,10 @@
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_localPath": ""
+      "_localPath": "",
+      "_csfdUrl": "https://www.csfd.cz/film/1669955-dalsi-ne-zdary-cliffa-boothe/",
+      "_pctCsfd": 75,
+      "_rtUrl": "https://www.rottentomatoes.com/m/the_further_mis-adventures_of_cliff_booth"
     },
     {
       "id": 1785,
@@ -48484,7 +48498,10 @@
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_localPath": ""
+      "_localPath": "",
+      "_csfdUrl": "https://www.csfd.cz/film/1755144-ebenezer-vanocni-koleda/",
+      "_pctCsfd": 81,
+      "_rtUrl": "https://www.rottentomatoes.com/m/ebenezer_a_christmas_carol"
     },
     {
       "id": 1786,
@@ -48508,7 +48525,10 @@
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_localPath": ""
+      "_localPath": "",
+      "_csfdUrl": "https://www.csfd.cz/film/1478003-zvirata/",
+      "_pctCsfd": 54,
+      "_rtUrl": "https://www.rottentomatoes.com/m/animals_2026"
     },
     {
       "id": 1787,
@@ -48529,7 +48549,9 @@
       "moods": [],
       "_yt": "lYyofKSGGNg",
       "_tmdbUrl": "https://www.themoviedb.org/movie/1588586",
-      "_localPath": "W:\\Movies\\2026 - Kdyz se zhasne.mkv"
+      "_localPath": "W:\\Movies\\2026 - Kdyz se zhasne.mkv",
+      "_csfdUrl": "https://www.csfd.cz/film/1636787-kdyz-se-zhasne/",
+      "_pctCsfd": 43
     }
   ],
   "favourites": [],
