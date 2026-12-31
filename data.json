@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-31T11:55:08.784Z",
+  "updated": "2026-12-31T11:55:25.372Z",
   "movies": [
     {
       "id": 1,
@@ -48403,19 +48403,20 @@
       "num": 1782,
       "title": "Ali G: Gdo bít já?",
       "year": 2026,
-      "director": "",
-      "genres": [],
-      "country": "",
-      "duration": "",
-      "cast": "",
-      "description": "",
-      "poster_thumb": "",
+      "director": "Sacha Baron Cohen",
+      "genres": [
+        "Komédia"
+      ],
+      "country": "GB, US",
+      "duration": "89 min",
+      "cast": "Sacha Baron Cohen, Morgana Robinson, Alpha Miknas, Clive Russell, A$AP Rocky, Rihanna, Tiffany Haddish, DJ Jazzy Jeff, C. Stewart Rodeheaver, Allan Lichtman",
+      "description": "Po dvadsiatich rokoch „flákania sa, hulenia a sexu“ Ali G zisťuje, že jeho dlhoročná priateľka Julie je v ôsmom mesiaci tehotenstva. Aby uživil ďalší hladný krk, zdvihne svoj lenivý zadok a vydá sa do Ameriky obnoviť svoju zašlú slávu… Čoskoro však narazí na protivníkov, ktorí ohrozia jeho aj jeho dieťa.",
+      "poster_thumb": "https://image.tmdb.org/t/p/w185/uTyVxPeWX8Ai30IQoyDDQONNcq.jpg",
       "rating": 0,
-      "tmdbId": null,
+      "tmdbId": 1727734,
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_imdbUrl": null,
       "_localPath": ""
     },
     {
