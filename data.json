@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-31T11:55:25.372Z",
+  "updated": "2026-12-31T11:55:39.918Z",
   "movies": [
     {
       "id": 1,
@@ -48424,19 +48424,22 @@
       "num": 1783,
       "title": "Backrooms",
       "year": 2026,
-      "director": "",
-      "genres": [],
-      "country": "",
-      "duration": "",
-      "cast": "",
-      "description": "",
-      "poster_thumb": "",
+      "director": "Kane Parsons",
+      "genres": [
+        "Horror",
+        "Mysteriózny",
+        "Science Fiction"
+      ],
+      "country": "US, CA",
+      "duration": "111 min",
+      "cast": "Chiwetel Ejiofor, Renate Reinsve, Finn Bennett, Lukita Maxwell, Mark Duplass, Avan Jogia, Robert Bobroczkyi, Ember Ambrose, Krista Kosonen, Philip Granger",
+      "description": "Zrazu sa ocitneš v Backrooms – v nekonečnom labyrinte kancelárskych miestností so žltými stenami, páchnucimi vlhkými kobercami a neutíchajúcim bzučaním neónových svetiel. Povedomé miesta a predmety, ktoré za hranicou reality nadobúdajú nové a desivé rozmery. Za každou stenou sa skrýva niečo oveľa horšie, ako si dokážeš predstaviť. Každý krok je neistý a každý zvuk môže byť posledný. Čím ďalej sa dostávaš, tým viac si uvedomuješ, že nie si sám. Toto nie je len miesto… je to nočná mora, z ktorej n",
+      "poster_thumb": "https://image.tmdb.org/t/p/w185/aasAOYCJanc7J5yoKYbqDCmd3jI.jpg",
       "rating": 0,
-      "tmdbId": null,
+      "tmdbId": 1083381,
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_imdbUrl": null,
       "_localPath": ""
     },
     {
