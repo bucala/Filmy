@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-31T11:56:20.474Z",
+  "updated": "2026-12-31T11:56:33.799Z",
   "movies": [
     {
       "id": 1,
@@ -48519,17 +48519,16 @@
       "genres": [
         "Komédia"
       ],
-      "country": "Czech Republic",
-      "duration": "89 min",
-      "cast": "Petra Hřebíčková, Tomáš Maštalír, Petra Polnišová, Martin Pechlát, Nikol Bártíková",
+      "country": "CZ, SK",
+      "duration": "96 min",
+      "cast": "Petra Hřebíčková, Tomáš Maštalír, Petra Polnišová, Martin Pechlát, Nikol Bártíková, Nela Bártíková, Vojtěch Kotek, Simona Lewandowská, Lucie Vondráčková, Kostas Zerdaloglu",
       "description": "Jedno manželství, které drží pohromadě už jen předmanželská smlouva na ubrousku, čtyři přátelé, sedm hříchů na menu a nespočet vtipných situací, které to s sebou přináší. Když se do toho navíc přimíchá vrchovatá dávka pomsty, špetka spiklenectví a vše zahustí nervozita ze slavnostního otevření nové restaurace, mají hlavní aktéři pořádně zavařeno. Hvězdně obsazená komedie Když se zhasne je plná chutí a ukazuje, že některé pravdy se prostě nedají držet pod pokličkou.",
-      "poster_thumb": "",
+      "poster_thumb": "https://image.tmdb.org/t/p/w185/ms7HvTn8Ll7WN6whyGRIMtlQFXY.jpg",
       "rating": 0,
       "tmdbId": 1588586,
       "moods": [],
       "_yt": "lYyofKSGGNg",
       "_tmdbUrl": "https://www.themoviedb.org/movie/1588586",
-      "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2026 - Kdyz se zhasne.mkv"
     }
   ],
