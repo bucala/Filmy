@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-31T11:53:34.027Z",
+  "updated": "2026-12-31T11:54:10.732Z",
   "movies": [
     {
       "id": 1,
@@ -48360,19 +48360,20 @@
       "num": 1780,
       "title": "Vánoční prázdniny",
       "year": 1989,
-      "director": "",
-      "genres": [],
-      "country": "",
-      "duration": "",
-      "cast": "",
-      "description": "",
-      "poster_thumb": "",
+      "director": "Jeremiah S. Chechik",
+      "genres": [
+        "Komédia"
+      ],
+      "country": "US",
+      "duration": "97 min",
+      "cast": "Chevy Chase, Beverly D'Angelo, Juliette Lewisová, Johnny Galecki, John Randolph, Diane Ladd, E.G. Marshall, Doris Roberts, Julia Louis-Dreyfus, Randy Quaid",
+      "description": "Clark Griswold chce zažiť Vianoce, po ktorých už dlho túži. Vyrúbať si vlastný stromček, zísť sa s celou rodinou pri stole. Ostatní z toho nie sú moc nadšení, ale pomáhajú. Vyrúbe asi päťmetrový strom, ktorý im následne zlikviduje časť domu. Dorazili aj babičky a dedkovia a všetci sa usilovne snažia vytvoriť šťastnú vianočnú atmosféru. Nič sa ale nedarí tak, ako si Clark predstavuje, malér stíha malér.",
+      "poster_thumb": "https://image.tmdb.org/t/p/w185/7t2lALra2pigDOXahvqKcbSUW6a.jpg",
       "rating": 0,
-      "tmdbId": null,
+      "tmdbId": 5825,
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_imdbUrl": null,
       "_localPath": ""
     },
     {
