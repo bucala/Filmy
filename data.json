@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-31T11:55:52.583Z",
+  "updated": "2026-12-31T11:56:05.933Z",
   "movies": [
     {
       "id": 1,
@@ -48469,19 +48469,21 @@
       "num": 1785,
       "title": "Ebenezer: Vánoční koleda",
       "year": 2026,
-      "director": "",
-      "genres": [],
-      "country": "",
-      "duration": "",
-      "cast": "",
-      "description": "",
-      "poster_thumb": "",
+      "director": "Ti West",
+      "genres": [
+        "Fantasy",
+        "Komédia"
+      ],
+      "country": "US, GB",
+      "duration": "120 min",
+      "cast": "Johnny Depp, Rupert Grint, Daisy Ridley, Ian McKellen, Andrea Riseboroughová, Sam Claflin, Tramell Tillman, Arthur Conti, Ellie Bamber, Henry Lloyd-Hughes",
+      "description": "Ebenezer Scrooge miluje jedinú vec na svete. Peniaze. Naopak priam nenávidí všetko, čo si bežní ľudia v živote v radosti užívajú, ako napríklad Vianoce. V období najkrajších sviatkov v roku preto býva veľmi nevrlý a je lepšie vyhnúť sa mu veľkým oblúkom. To bohužiaľ nemôže urobiť jeho upracovaný zamestnanec Bob Cratchit, ktorý by chcel stráviť sviatky s rodinou, ale ako by mohol o niečo také vôbec požiadať? Skrátka, Ebenezer je naničhodník, ktorý robí ľuďom zo života peklo a vôbec ho neznepokoju",
+      "poster_thumb": "https://image.tmdb.org/t/p/w185/dW6CyAIlQTsvdJ3bLrCxY2SSchn.jpg",
       "rating": 0,
-      "tmdbId": null,
+      "tmdbId": 1567605,
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_imdbUrl": null,
       "_localPath": ""
     },
     {
