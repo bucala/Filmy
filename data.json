@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-31T11:56:05.933Z",
+  "updated": "2026-12-31T11:56:20.474Z",
   "movies": [
     {
       "id": 1,
@@ -48491,19 +48491,23 @@
       "num": 1786,
       "title": "Zvířata",
       "year": 2026,
-      "director": "",
-      "genres": [],
-      "country": "",
-      "duration": "",
-      "cast": "",
-      "description": "",
-      "poster_thumb": "",
+      "director": "Ben Affleck",
+      "genres": [
+        "Thriller",
+        "Dráma",
+        "Akčný",
+        "Kriminálny"
+      ],
+      "country": "US",
+      "duration": "106 min",
+      "cast": "Ben Affleck, Kerry Washington, Gillian Andersonová, Steven Yeun, Adriana Paz, Luis Gerardo Méndez, Christopher Woodley, Jacob Estrada, Ray Fisher, Taylor Cooper",
+      "description": "Keď unesú syna kandidáta na starostu Los Angeles, on a jeho manželka majú niekoľko hodín na to, aby zohnali výkupné. Keďže väčšinu svojich peňazí minuli na jeho politickú kampaň, musia si zašpiniť ruky a odhaliť stránku svojho života, ktorú nikdy nemali v úmysle uzrieť svetlo sveta.",
+      "poster_thumb": "https://image.tmdb.org/t/p/w185/iISM36voS1E8gX9BM0DVK0kgi3E.jpg",
       "rating": 0,
-      "tmdbId": null,
+      "tmdbId": 1236045,
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_imdbUrl": null,
       "_localPath": ""
     },
     {
