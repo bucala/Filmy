@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-31T11:55:39.918Z",
+  "updated": "2026-12-31T11:55:52.583Z",
   "movies": [
     {
       "id": 1,
@@ -48447,19 +48447,21 @@
       "num": 1784,
       "title": "Další (ne)zdary Cliffa Boothe",
       "year": 2026,
-      "director": "",
-      "genres": [],
-      "country": "",
-      "duration": "",
-      "cast": "",
-      "description": "",
-      "poster_thumb": "",
+      "director": "David Fincher",
+      "genres": [
+        "Komédia",
+        "Kriminálny"
+      ],
+      "country": "US",
+      "duration": "143 min",
+      "cast": "Brad Pitt, Elizabeth Debicki, Scott Caan, Yahya Abdul-Mateen II, Carla Guginová, Peter Weller, Matt Groove, JB Tadena, Corey Fogelmanis, Կարեն Կարագուլյան",
+      "description": "Osem rokov po udalostiach filmu Vtedy v Hollywoode sa Cliff Booth vracia do meniaceho sa Los Angeles. Cliff, ktorý teraz pôsobí ako „riešiteľ problémov“ v zákulisí hollywoodskeho štúdiového systému, sa zapletie do nebezpečnej siete tajomstiev, zločinov a zrád. Tie podrobia skúške všetko, čo vie o lojalite a prežití.",
+      "poster_thumb": "https://image.tmdb.org/t/p/w185/thX8Rs7nfgmPHfCgjoFuRovy49l.jpg",
       "rating": 0,
-      "tmdbId": null,
+      "tmdbId": 1457866,
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_imdbUrl": null,
       "_localPath": ""
     },
     {
