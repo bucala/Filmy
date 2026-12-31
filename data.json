@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-31T11:54:10.732Z",
+  "updated": "2026-12-31T11:55:08.784Z",
   "movies": [
     {
       "id": 1,
@@ -48381,19 +48381,21 @@
       "num": 1781,
       "title": "Bláznivá dovolená",
       "year": 2015,
-      "director": "",
-      "genres": [],
-      "country": "",
-      "duration": "",
-      "cast": "",
-      "description": "",
-      "poster_thumb": "",
+      "director": "John Francis Daley",
+      "genres": [
+        "Komédia",
+        "Dobrodružný"
+      ],
+      "country": "US",
+      "duration": "99 min",
+      "cast": "Ed Helms, Christina Applegate, Skyler Gisondo, Steele Stebbins, Chris Hemsworth, Leslie Mannová, Chevy Chase, Beverly D'Angelo, Charlie Day, Catherine Missal",
+      "description": "Ďalšia generácia Griswoldovcov v tom zase lieta. Dospelý Rusty Griswold kráča v stopách svojho otca a v nádeji na posilnenie rodinných pút sa rozhodne prekvapiť svoju ženu Debbie a ich dvoch synov cestou späť do Ameriky, do rodinného \"obľúbeného zábavného parku\" Walley World.",
+      "poster_thumb": "https://image.tmdb.org/t/p/w185/A3DU765zvKzA8wwxHucH8Sh9Gk6.jpg",
       "rating": 0,
-      "tmdbId": null,
+      "tmdbId": 296099,
       "moods": [],
       "_yt": null,
       "_tmdbUrl": null,
-      "_imdbUrl": null,
       "_localPath": ""
     },
     {
