@@ -230,6 +230,52 @@ describe('TV settings navigation', () => {
     expect(qa.document.activeElement).toBe(right);
   });
 
+  it('does not jump diagonally from the close button to another settings row', () => {
+    const qa = setup(), settings = ratingSettings(qa);
+    const close = qa.make({ id: 'settCloseBtn', tag: 'BUTTON', x: 960, y: 20 }, qa.settings);
+    settings.input.focus();
+    qa.settings.scrollTop = 90;
+    close.focus();
+    qa.press('ArrowLeft');
+    expect(qa.document.activeElement).toBe(close);
+    settings.tabs[0].classList.add('active');
+    qa.press('ArrowDown');
+    expect(qa.document.activeElement).toBe(settings.tabs[0]);
+    qa.press('ArrowUp');
+    expect(qa.document.activeElement).toBe(close);
+    expect(qa.settings.scrollTop).toBe(0);
+  });
+
+  it('visits every settings row upwards even when controls sit on opposite sides', () => {
+    const qa = setup();
+    qa.openSettings();
+    const tab = qa.make({ tag: 'BUTTON', x: 100, y: 60, classes: ['sett-tab', 'active'] }, qa.settings);
+    const panel = qa.make({ classes: ['sett-tab-panel'] }, qa.settings);
+    const sort = qa.make({ tag: 'SELECT', x: 800, y: 140 }, panel);
+    const toggle = qa.make({ tag: 'BUTTON', x: 800, y: 200 }, panel);
+    const skin = qa.make({ tag: 'BUTTON', x: 100, y: 280, width: 340 }, panel);
+    skin.focus();
+    for (const target of [toggle, sort, tab]) {
+      qa.press('ArrowUp');
+      expect(qa.document.activeElement).toBe(target);
+    }
+  });
+
+  it('returns to the starting item when a vertical move is reversed', () => {
+    const qa = setup();
+    const list = qa.make({ id: 'mlist' }, qa.main);
+    qa.make({ tag: 'BUTTON', x: 20, y: 450, width: 480 }, list);
+    const right = qa.make({ tag: 'BUTTON', x: 520, y: 450, width: 480 }, list);
+    const near = qa.make({ tag: 'BUTTON', x: 480, y: 250, width: 60 }, qa.main);
+    const far = qa.make({ tag: 'BUTTON', x: 800, y: 250, width: 60 }, qa.main);
+    far.focus(); qa.press('ArrowDown');
+    expect(qa.document.activeElement).toBe(right);
+    qa.press('ArrowUp');
+    expect(qa.document.activeElement).toBe(far);
+    near.focus(); qa.press('ArrowDown');
+    expect(qa.document.activeElement).not.toBe(far);
+  });
+
   it('reaches every rating button in both directions despite the wide group', () => {
     const qa = setup(), settings = ratingSettings(qa);
     settings.ratings[0].focus();

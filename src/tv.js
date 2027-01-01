@@ -180,6 +180,8 @@ function focusEl(el) {
   if (!el) return;
   try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
   try { focusBox(el).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' }); } catch (e) {}
+  // The sticky close button never scrolls its panel, so the tabs below it could stay hidden.
+  if (el.id === 'settCloseBtn') document.getElementById('settPanel').scrollTop = 0;
 }
 
 /* Opening a screen must not scroll away its header when the first stop is
@@ -199,6 +201,19 @@ function groupOf(el) {
   return el.closest('.sett-toggle');
 }
 
+/* Keep only the closest row in a vertical direction, so settings with controls
+   aligned to opposite sides are visited one by one instead of being skipped. */
+function nearestRow(dir, rect, points) {
+  var ahead = points.map(function (p) {
+    return { p: p, gap: dir === 'down' ? p.rect.top - rect.top - rect.height : rect.top - p.rect.top - p.rect.height };
+  }).filter(function (item) { return item.gap >= -1; });
+  if (!ahead.length) return points;
+  var first = ahead.reduce(function (a, b) { return b.gap < a.gap ? b : a; }).p.rect;
+  return ahead.map(function (item) { return item.p; }).filter(function (p) {
+    return p.rect.top < first.top + first.height && p.rect.top + p.rect.height > first.top;
+  });
+}
+
 /* Pick the nearest focusable element in a direction from the current one. */
 function pick(dir, cur, cands) {
   var vertical = (dir === 'up' || dir === 'down');
@@ -209,6 +224,7 @@ function pick(dir, cur, cands) {
   if (dir === 'up' && tabs) return cands.find(function (el) { return el.id === 'settCloseBtn'; });
 
   var library = cur.closest('#mlist');
+  var settings = cur.closest('#settPanel');
   var curGroup = groupOf(cur);
   var cr = (vertical && curGroup ? curGroup : focusBox(cur)).getBoundingClientRect();
   var cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
@@ -224,6 +240,7 @@ function pick(dir, cur, cands) {
       ? Math.min(cr.left + cr.width, r.left + r.width) > Math.max(cr.left, r.left)
       : Math.min(cr.top + cr.height, r.top + r.height) > Math.max(cr.top, r.top);
     if (!vertical && library && (!sameLibrary || !aligned)) continue;
+    if (!vertical && settings && !aligned) continue;
     if (!vertical && tabs && el.closest('.sett-tabs') !== tabs) continue;
     if (dir === 'down' && tabs && !el.closest('.sett-tab-panel')) continue;
     points.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, rect: r,
@@ -232,6 +249,9 @@ function pick(dir, cur, cands) {
   if (dir === 'up' && panel && activeTab && !points.some(function (p) {
     return p.y < cy - 1 && p.el.closest('.sett-tab-panel') === panel;
   })) return activeTab;
+  if (vertical && panel) points = nearestRow(dir, cr, points.filter(function (p) {
+    return p.el.closest('.sett-tab-panel') === panel;
+  }));
   var winner = dir === 'down' && tabs ? points[0] :
     (vertical && library && nearestInDirection(dir, cx, cy, points.filter(function (p) {
       return p.sameColumn;
@@ -246,6 +266,15 @@ function pick(dir, cur, cands) {
     if (onBtn && cands.indexOf(onBtn) !== -1) best = onBtn;
   }
   return best;
+}
+
+/* Reversing a vertical move returns to where it started; geometry alone can
+   pick a different neighbour when rows have different columns. */
+var lastMove = null;
+function returnTarget(dir, cur, cands) {
+  var m = lastMove;
+  if (!m || m.to !== cur || !(dir === 'up' && m.dir === 'down' || dir === 'down' && m.dir === 'up')) return null;
+  return cands.indexOf(m.from) !== -1 && !groupOf(m.from) ? m.from : null;
 }
 
 function onKey(e) {
@@ -324,8 +353,8 @@ function onKey(e) {
   var cur = cands.indexOf(active) !== -1 ? active : null;
   if (!cur) { e.preventDefault(); focusEl(cands[0]); return; }
 
-  var next = pick(dir, cur, cands);
-  if (next) { e.preventDefault(); focusEl(next); }
+  var next = returnTarget(dir, cur, cands) || pick(dir, cur, cands);
+  if (next) { e.preventDefault(); lastMove = { from: cur, to: next, dir: dir }; focusEl(next); }
   else if (scope.id !== 'mainSc' || cur.closest('#mlist')) { e.preventDefault(); }
 }
 

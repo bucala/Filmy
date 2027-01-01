@@ -1713,23 +1713,35 @@ html{overscroll-behavior-x:none}
 #csfdScope .ttab{flex:1}
 a.sett-btn{text-decoration:none}
 
-/* ── TV: distinguish focus from accent-coloured selection ── */
-html.tv{--tv-focus:var(--on-surface);--tv-focus-gap:var(--surface-1)}
-html.tv :focus{outline:3px solid var(--tv-focus);outline-offset:2px}
+/* ── TV: focus = bright accent ring + dark gap + glow; selection = plain accent fill ── */
+html.tv{--tv-focus:var(--gold2);--tv-focus-gap:var(--surface);--tv-glow:0 0 20px 5px rgba(var(--gold-rgb),.6)}
+html.tv :focus{outline:3px solid var(--tv-focus);outline-offset:2px;box-shadow:var(--tv-glow)}
 html.tv :is(.ttab,.sett-tab,.hdr-act,.skin-chip):focus{
-  outline:3px solid var(--tv-focus);outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--tv-focus-gap)}
+  outline:3px solid var(--tv-focus);outline-offset:-3px;box-shadow:inset 0 0 0 6px var(--tv-focus-gap),var(--tv-glow)}
 html.tv :is(.mcard,.pwcard,.sim-card):focus,html.tv .mlist.grid .mcard:focus{
-  position:relative;isolation:isolate;outline:none;box-shadow:none}
+  position:relative;z-index:2;isolation:isolate;outline:none;box-shadow:var(--tv-glow)}
 /* The inset ring must paint above the poster and its controls. */
 html.tv :is(.mcard,.pwcard,.sim-card):focus::before{
   content:"";position:absolute;inset:0;z-index:7;pointer-events:none;
-  border:3px solid var(--tv-focus);border-radius:inherit;box-shadow:inset 0 0 0 2px var(--tv-focus-gap)}
-html.tv .srch-box:focus-within{outline:3px solid var(--tv-focus);outline-offset:2px;border-color:transparent}
+  border:4px solid var(--tv-focus);border-radius:inherit;box-shadow:inset 0 0 0 2px var(--tv-focus-gap)}
+/* These rows clip their children, so the group carries or makes room for the glow. */
+html.tv .sett-toggle:focus-within{box-shadow:var(--tv-glow)}
+html.tv .sett-tabs{margin:-14px -20px 10px;padding:16px 20px 24px;border:0;
+  background:linear-gradient(var(--border),var(--border)) 20px 100%/calc(100% - 40px) 1px no-repeat}
+html.tv .srch-box:focus-within{outline:3px solid var(--tv-focus);outline-offset:2px;border-color:transparent;box-shadow:var(--tv-glow)}
 html.tv .srch-box :is(input.srch-inp,.srch-clr):focus{outline:none;box-shadow:none}
 html.tv .srch-clr:focus{background:var(--tv-focus);color:var(--tv-focus-gap)}
-html.tv .switch input:focus + .slider{outline:3px solid var(--tv-focus);outline-offset:2px}
-html.tv .switch input:focus{outline:none}
+html.tv .switch input:focus + .slider{outline:3px solid var(--tv-focus);outline-offset:2px;box-shadow:var(--tv-glow)}
+html.tv .switch input:focus{outline:none;box-shadow:none}
 html.tv #settCloseBtn:focus{opacity:1!important}
+/* A ring would read as focus, so the selected swatch gets a check mark. */
+html.tv .color-swatch.active{border-color:var(--border2)}
+html.tv .color-swatch.active:not(:focus){box-shadow:none}
+html.tv .color-swatch.active::after{content:"\2713";color:#fff;font:700 18px/1 var(--font);text-shadow:0 0 3px #000,0 0 3px #000}
+/* Keep the focused item clear of the sticky headers and the screen edge. */
+html.tv .sett-panel{scroll-padding:76px 0 32px}
+html.tv #adminPanelSc{scroll-padding:64px 0 32px}
+html.tv .csfd-plan li *{scroll-margin-top:60px}
 html.tv .fp-panel{transition:none}
 html.tv #btnInstall{display:none}
 
