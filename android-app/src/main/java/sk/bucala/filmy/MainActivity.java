@@ -75,6 +75,9 @@ public class MainActivity extends Activity {
         // move focus into the web content.
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isTvDevice()) {
+            webView.setDefaultFocusHighlightEnabled(false);
+        }
         setContentView(webView);
         webView.requestFocus();
 

@@ -83,7 +83,14 @@ function consumeEvent(e) {
 }
 
 function onInputFocus(e) {
-  if (S._tvOn) prepareInput(e.target);
+  if (!S._tvOn) return;
+  var el = e.target;
+  var scope = activeScope();
+  if ((scope.id && el.closest('#' + scope.id) === scope) ||
+      ((scope.id === 'mainSc' || scope.id === 'detSc') && el.closest('#copyDock'))) {
+    focusByScope.set(scope, el);
+  }
+  prepareInput(el);
 }
 
 function onInputBlur(e) {
@@ -119,9 +126,14 @@ function detectTv() {
 /* ── Element helpers ── */
 function isVisible(el) {
   if (el.disabled) return false;
-  if (el.getClientRects().length === 0) return false;
-  var r = el.getBoundingClientRect();
+  var box = focusBox(el);
+  if (box.getClientRects().length === 0) return false;
+  var r = box.getBoundingClientRect();
   return r.width > 0 && r.height > 0;
+}
+
+function focusBox(el) {
+  return el.closest('.switch') || el;
 }
 
 function visibleFocusable(scope) {
@@ -151,12 +163,12 @@ function activeScope() {
   if (tvAct && !tvAct.classList.contains('hidden')) return tvAct;
   var ovs = document.querySelectorAll('.m-ov:not(.hidden), .tr-ov:not(.hidden)');
   if (ovs.length) return ovs[ovs.length - 1];
+  var admin = document.getElementById('adminPanelSc');
+  if (admin && admin.getClientRects().length) return admin;
   var sett = document.getElementById('settPanel');
   if (sett && !sett.classList.contains('hidden')) return sett;
   var fp = document.getElementById('fpPanel');
   if (fp && fp.classList.contains('open')) return fp;
-  var admin = document.getElementById('adminPanelSc');
-  if (admin && admin.offsetParent !== null) return admin;
   var det = document.getElementById('detSc');
   if (det && !det.classList.contains('hidden')) return det;
   var stat = document.getElementById('statSc');
@@ -167,7 +179,7 @@ function activeScope() {
 function focusEl(el) {
   if (!el) return;
   try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
-  try { el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); } catch (e) {}
+  try { focusBox(el).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' }); } catch (e) {}
 }
 
 /* Opening a screen must not scroll away its header when the first stop is
@@ -190,8 +202,15 @@ function groupOf(el) {
 /* Pick the nearest focusable element in a direction from the current one. */
 function pick(dir, cur, cands) {
   var vertical = (dir === 'up' || dir === 'down');
+  var tabs = cur.closest('.sett-tabs');
+  var panel = cur.closest('.sett-tab-panel');
+  var activeTab = cands.find(function (el) { return el.matches && el.matches('.sett-tab.active'); });
+  if (dir === 'down' && cur.id === 'settCloseBtn' && activeTab) return activeTab;
+  if (dir === 'up' && tabs) return cands.find(function (el) { return el.id === 'settCloseBtn'; });
+
+  var library = cur.closest('#mlist');
   var curGroup = groupOf(cur);
-  var cr = (vertical && curGroup) ? curGroup.getBoundingClientRect() : cur.getBoundingClientRect();
+  var cr = (vertical && curGroup ? curGroup : focusBox(cur)).getBoundingClientRect();
   var cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
   var points = [];
   for (var i = 0; i < cands.length; i++) {
@@ -199,10 +218,26 @@ function pick(dir, cur, cands) {
     if (el === cur) continue;
     var elGroup = groupOf(el);
     if (vertical && elGroup && elGroup === curGroup) continue; // same row — not a vertical target
-    var r = (vertical && elGroup) ? elGroup.getBoundingClientRect() : el.getBoundingClientRect();
-    points.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, rect: r, el: el, group: elGroup });
+    var r = (vertical && elGroup ? elGroup : focusBox(el)).getBoundingClientRect();
+    var sameLibrary = library && el.closest('#mlist') === library;
+    var aligned = vertical
+      ? Math.min(cr.left + cr.width, r.left + r.width) > Math.max(cr.left, r.left)
+      : Math.min(cr.top + cr.height, r.top + r.height) > Math.max(cr.top, r.top);
+    if (!vertical && library && (!sameLibrary || !aligned)) continue;
+    if (!vertical && tabs && el.closest('.sett-tabs') !== tabs) continue;
+    if (dir === 'down' && tabs && !el.closest('.sett-tab-panel')) continue;
+    points.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, rect: r,
+      el: el, group: elGroup, aligned: aligned, sameColumn: sameLibrary && aligned });
   }
-  var winner = nearestInDirection(dir, cx, cy, points, cr);
+  if (dir === 'up' && panel && activeTab && !points.some(function (p) {
+    return p.y < cy - 1 && p.el.closest('.sett-tab-panel') === panel;
+  })) return activeTab;
+  var winner = dir === 'down' && tabs ? points[0] :
+    (vertical && library && nearestInDirection(dir, cx, cy, points.filter(function (p) {
+      return p.sameColumn;
+    }), cr)) || (!vertical && nearestInDirection(dir, cx, cy, points.filter(function (p) {
+      return p.aligned;
+    }), cr)) || nearestInDirection(dir, cx, cy, points, cr);
   if (!winner) return null;
   var best = winner.el, bestGroup = winner.group;
   // Entering a toggle group vertically always lands on its active member.
@@ -234,6 +269,11 @@ function onKey(e) {
     // Keep the opening press latched until keyup, even after focus moves to a
     // menu button. Repeats must not activate the newly focused control.
     if (_lpFired || _inputEnterHeld || e.repeat) { consumeEvent(e); return; }
+    if (tag === 'input' && t.type === 'checkbox') {
+      consumeEvent(e);
+      t.click();
+      return;
+    }
     if (isTextField(t) && !editing && _inputStates.has(t)) {
       consumeEvent(e);
       _inputEnterHeld = true;
@@ -286,18 +326,19 @@ function onKey(e) {
 
   var next = pick(dir, cur, cands);
   if (next) { e.preventDefault(); focusEl(next); }
-  else if (scope.id !== 'mainSc') { e.preventDefault(); } // trap inside modal
+  else if (scope.id !== 'mainSc' || cur.closest('#mlist')) { e.preventDefault(); }
 }
 
 /* ── Focus trap: move focus into a modal when it opens, restore on close ── */
-var _lastFocus = null;
+var quickActionOpener = null;
+var focusByScope = new WeakMap();
 var MODAL_IDS = ['settPanel', 'fpPanel', 'adminPanelSc', 'detSc', 'statSc',
   'trOv', 'mOv', 'matchOv', 'dupOv', 'mapOv', 'timelineOv', 'decadeOv', 'quickAddOv', 'shareOv'];
 MODAL_IDS.push('copyOv');
 
 function isOpen(el) {
   if (el.id === 'fpPanel') return el.classList.contains('open');
-  if (el.id === 'adminPanelSc') return el.offsetParent !== null;
+  if (el.id === 'adminPanelSc') return el.getClientRects().length > 0;
   return !el.classList.contains('hidden');
 }
 
@@ -310,7 +351,6 @@ function observeModals() {
       var open = isOpen(el);
       if (open && !el._tvOpen) {
         el._tvOpen = true;
-        _lastFocus = document.activeElement;
         setTimeout(function (node) {
           if (!isOpen(node) || activeScope() !== node) return;
           var stops = visibleFocusable(node);
@@ -320,7 +360,12 @@ function observeModals() {
       } else if (!open && el._tvOpen) {
         el._tvOpen = false;
         setTimeout(function () {
-          if (_lastFocus && document.contains(_lastFocus) && isVisible(_lastFocus)) focusEl(_lastFocus);
+          var scope = activeScope();
+          var stops = visibleFocusable(scope);
+          if (stops.includes(document.activeElement)) return;
+          var saved = focusByScope.get(scope);
+          var target = stops.includes(saved) ? saved : initialTarget(scope);
+          if (target) focusFirst(target);
         }, 40);
       }
     }
@@ -375,12 +420,12 @@ window.__tvBack = function () {
     if (closeBtn) closeBtn.click(); else top.classList.add('hidden');
     return true;
   }
+  var admin = document.getElementById('adminPanelSc');
+  if (admin && admin.getClientRects().length) { if (S.closeAdmin) S.closeAdmin(); return true; }
   var sett = document.getElementById('settPanel');
   if (sett && !sett.classList.contains('hidden')) { if (S.closeSett) S.closeSett(); return true; }
   var fp = document.getElementById('fpPanel');
   if (fp && fp.classList.contains('open')) { if (S.closeFp) S.closeFp(); return true; }
-  var admin = document.getElementById('adminPanelSc');
-  if (admin && admin.offsetParent !== null) { if (S.closeAdmin) S.closeAdmin(); return true; }
   var stat = document.getElementById('statSc');
   if (stat && !stat.classList.contains('hidden')) { if (S.closeStat) S.closeStat(); return true; }
   var det = document.getElementById('detSc');
@@ -429,7 +474,7 @@ function showCardActions(card) {
       '<span>' + (isFav ? 'Odstrániť' : 'Obľúbené') + '</span>' +
     '</button>' +
     '</div>';
-  _lastFocus = card;
+  quickActionOpener = card;
   document.getElementById('tvActPlay').onclick = function () {
     hideCardActions(); if (S.playMovie) S.playMovie(id);
   };
@@ -448,7 +493,9 @@ function hideCardActions() {
   var ov = document.getElementById('tvActOv');
   if (!ov) return;
   ov.className = 'tv-act-ov hidden';
-  if (_lastFocus && document.contains(_lastFocus) && isVisible(_lastFocus)) focusEl(_lastFocus);
+  var opener = quickActionOpener;
+  quickActionOpener = null;
+  if (opener && document.contains(opener) && isVisible(opener)) focusEl(opener);
 }
 
 /* Release Enter: short press → click card; long press already handled by timeout. */

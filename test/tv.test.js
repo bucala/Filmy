@@ -41,6 +41,8 @@ function setup(tv = true) {
       part = part.replace(/:not\([^)]+\)/g, '');
       const tag = part.match(/^[a-z]+/i);
       if (tag && node.tagName !== tag[0].toUpperCase()) return false;
+      const id = part.match(/#([\w-]+)/);
+      if (id && node.id !== id[1]) return false;
       if ([...part.matchAll(/\.([\w-]+)/g)].some(match => !node.classList.contains(match[1]))) return false;
       return [...part.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)].every(match => {
         const value = node.getAttribute(match[1]);
@@ -201,6 +203,33 @@ function ratingSettings(qa, active = 0) {
 }
 
 describe('TV settings navigation', () => {
+  it('moves from sorting to a switch with a zero-size input and activates it with OK', () => {
+    const qa = setup();
+    qa.openSettings();
+    const sort = qa.make({ tag: 'SELECT', x: 440, y: 100 }, qa.settings);
+    const label = qa.make({ tag: 'LABEL', x: 440, y: 160, classes: ['switch'] }, qa.settings);
+    const checkbox = qa.make({ tag: 'INPUT', type: 'checkbox', width: 0, height: 0 }, label);
+    sort.focus();
+    qa.press('ArrowDown');
+    expect(qa.document.activeElement).toBe(checkbox);
+    qa.press('Enter');
+    expect(checkbox.clicked).toHaveBeenCalledOnce();
+  });
+
+  it('keeps horizontal movement within the film row and stops at its edge', () => {
+    const qa = setup();
+    const list = qa.make({ id: 'mlist' }, qa.main);
+    const left = qa.make({ tag: 'BUTTON', x: 20, y: 150, width: 380 }, list);
+    const right = qa.make({ tag: 'BUTTON', x: 420, y: 150, width: 380 }, list);
+    qa.make({ tag: 'BUTTON', x: 405, y: 120, width: 30 }, qa.main);
+    qa.make({ tag: 'BUTTON', x: 815, y: 150, width: 30 }, qa.main);
+    left.focus();
+    qa.press('ArrowRight');
+    expect(qa.document.activeElement).toBe(right);
+    qa.press('ArrowRight');
+    expect(qa.document.activeElement).toBe(right);
+  });
+
   it('reaches every rating button in both directions despite the wide group', () => {
     const qa = setup(), settings = ratingSettings(qa);
     settings.ratings[0].focus();
