@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2027-01-02T12:44:37.130Z",
+  "updated": "2027-01-02T12:47:56.271Z",
   "movies": [
     {
       "id": 1,
@@ -48577,7 +48577,10 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/1204680",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2026 - Kojot vraci uder.mkv",
-      "_rtScore": 96
+      "_rtScore": 96,
+      "_csfdUrl": "https://www.csfd.cz/film/427498-kojot-vraci-uder/",
+      "_pctCsfd": 70,
+      "_rtUrl": "https://www.rottentomatoes.com/m/coyote_vs_acme"
     },
     {
       "id": 1789,
@@ -48601,7 +48604,10 @@
       "_tmdbUrl": "https://www.themoviedb.org/movie/1248832",
       "_imdbUrl": null,
       "_localPath": "W:\\Movies\\2026 - Digger.MKV",
-      "_rtScore": 52
+      "_rtScore": 52,
+      "_csfdUrl": "https://www.csfd.cz/film/1584765-digger/",
+      "_pctCsfd": 74,
+      "_rtUrl": "https://www.rottentomatoes.com/m/digger_2026"
     }
   ],
   "favourites": [],
