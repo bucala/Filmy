@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-31T12:04:52.799Z",
+  "updated": "2027-01-02T12:44:24.650Z",
   "movies": [
     {
       "id": 1,
@@ -48552,6 +48552,56 @@
       "_localPath": "W:\\Movies\\2026 - Kdyz se zhasne.mkv",
       "_csfdUrl": "https://www.csfd.cz/film/1636787-kdyz-se-zhasne/",
       "_pctCsfd": 43
+    },
+    {
+      "id": 1788,
+      "num": 1788,
+      "title": "Kojot vrací úder",
+      "year": 2026,
+      "director": "Dave Green",
+      "genres": [
+        "Komédia",
+        "Dobrodružný",
+        "Rodinný",
+        "Animovaný"
+      ],
+      "country": "United States",
+      "duration": "102 min",
+      "cast": "Will Forte, Lana Condor, John Cena, Tone Bell, Martha Kelly",
+      "description": "Celé roky padal z útesů, vybuchoval, přejížděly ho kamiony a na vlastní kůži testoval snad každý nebezpečný výrobek, který kdy opustil továrnu ACME. A zatímco Kojot Vilda sbíral jednu životní ránu za druhou, jeho staří známí z Looney Tunes si užívali slávu a dostávali hlavní role – nejen Kačer Daffy, ale i kanárek Tweety, nemluvě o Bugs Bunnym, který si vysloužil dokonce hvězdu na Hollywoodském chodníku slávy. A on? Pořád někde padá do rokle. Jenže s tím je konec! Po letech marného pronásledován",
+      "poster_thumb": "https://image.tmdb.org/t/p/w300/kYDCl2y0VPvhT5eYWbMRInPoB03.jpg",
+      "rating": 0,
+      "tmdbId": 1204680,
+      "moods": [],
+      "_yt": "kMsiD1Nky5I",
+      "_tmdbUrl": "https://www.themoviedb.org/movie/1204680",
+      "_imdbUrl": null,
+      "_localPath": "W:\\Movies\\2026 - Kojot vraci uder.mkv",
+      "_rtScore": 96
+    },
+    {
+      "id": 1789,
+      "num": 1789,
+      "title": "Digger",
+      "year": 2026,
+      "director": "Alejandro G. Iñárritu",
+      "genres": [
+        "Komédia",
+        "Dráma"
+      ],
+      "country": "United States",
+      "duration": "129 min",
+      "cast": "Tom Cruise, Riz Ahmed, John Goodman, Sandra Hüller, Michael Stuhlbarg",
+      "description": "Nejmocnější muž světa se vydává na zběsilou misi, aby dokázal, že je spasitelem lidstva, než katastrofa, kterou způsobil, zničí vše.",
+      "poster_thumb": "https://image.tmdb.org/t/p/w300/1ATXKrIPJyKNwnJ6lcG088Sa6zi.jpg",
+      "rating": 0,
+      "tmdbId": 1248832,
+      "moods": [],
+      "_yt": "job8V254NAE",
+      "_tmdbUrl": "https://www.themoviedb.org/movie/1248832",
+      "_imdbUrl": null,
+      "_localPath": "W:\\Movies\\2026 - Digger.MKV",
+      "_rtScore": 52
     }
   ],
   "favourites": [],
